@@ -1,6 +1,6 @@
 ## What changes in the game
 
-Every enemy, horror and ally made with Tripo now wears **the picture Tripo made for it**, at its full 2048 × 2048, on that picture's own layout. Before, each wore a small palette page baked from it (256 to 1,024 texels a side). The game's retro filter does the rest, as the author asked. The investigator, the co-op companion and the townspeople wear theirs too.
+Every enemy, horror and ally made with Tripo now wears **the picture Tripo made for it**, at its full 2048 × 2048, on that picture's own layout. Before, each wore a small palette page baked from it (256 or 1,024 texels a side for most). The game's retro filter does the rest, as the author asked. The investigator, the co-op companion and the townspeople wear theirs too.
 
 - **Creatures**: 60–100 texels to the metre on an ordinary enemy before (22 to 355 over all of them), 350–1,100 on most bodies now. Shape, bones, clips and hurt shapes are the ones that shipped, but for two bodies built anew from their own Tripo parts, the Elder Thing (the better parts of its *two* generations) and the Gnoph-keh, and the third limb of the thing in Curwen's pit.
 - **People**: 709 texels to the metre for the investigator (363 before), 750–1,000 for the townspeople (150–200 before).
@@ -9,7 +9,7 @@ Every enemy, horror and ally made with Tripo now wears **the picture Tripo made 
 ## Said openly
 
 - What no generator made (ropes, staffs, lids, a torn limb's stump) is painted by the repository's own painters, at up to four times the old grain.
-- A few long pieces, and the few triangles no cut could put right, wear a picture copied once from the original, in full colour (`<id>_laid.jpg`).
+- Long pieces, pieces laid many times on one body, and the triangles no cut could put right wear a picture copied once from the original, in full colour (`<id>_laid.jpg`): a few hundredths of the surface on most bodies, more than half on some horrors.
 - Eight creatures never had a Tripo picture; they are painted anew at the same grain. Yog-Sothoth, and four that are only light or mist, stay as they were.
 - Cthulhu's wings, feelers, weed and eyes keep the page they had.
 
@@ -27,7 +27,7 @@ Every enemy, horror and ally made with Tripo now wears **the picture Tripo made 
 ## How it was checked
 
 - **Seen in the running game**: every form photographed in the old game and in the new, by moon and by lantern, from ahead, from behind at an angle, from straight behind and at the distance of play. Ninety forms went before judges who had not made them, and sceptics who tried to refute them: 88 better than before, two mixed (Azathoth, Erich Zann), both mended since.
-- **Measured**: over the forms of the merged game the creatures are as bright as before in the middle, in the bright tenth and in the brightest hundredth (1.00 of each in the median form), with a little more contrast.
+- **Measured**: over @@N@@ forms of the merged game, seen from ahead, the creatures are as bright as before in the middle and in the bright tenth and a little brighter by moon in the brightest hundredth (in the median form 1.00, 1.02 and 1.08 by moon; 1.00 of each by lantern), with a little more contrast (1.07 by moon, 1.03 by lantern).
 - **Held against the originals**: each dressed body from 26 sides beside the generator's own. @@FAITHFUL@@
 - **Runtime**: arrivals, changes of phase, cut limbs, the journal's bestiary, the menus, a lost graphics card, the packaged game.
 - `npm run check`: @@CHECK@@
