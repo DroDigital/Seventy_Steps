@@ -579,3 +579,43 @@ shocks of a field nobody went back to. *Flank*: bracken and barrows in belts. *C
 barrows; *its edge* is sumac. *Marsh*, in all low ground: black sedge, reed-mace, hogweed. *Walls*: barrows over them, thornapple in the yards. *The glade* is a place where something lay down: the grass pressed in a ring, snapped stalks, and the brambles burst outward from it.
 
 **How it moves.** The dead spires only tremble, all at once; the bracken and the fallen grass heave slowly, as if at a breath from under.
+
+### Providence's planting plan
+
+What it was: a mown lawn from hedge to hedge with October leaves on it, and shrubs set out one by one like pieces on a board. Nothing said how old the gardens are, or whose.
+
+**The words.** *The Shunned House*: "the barren, gnarled, and terrible old trees, long, queerly pale grass, and nightmarishly misshapen weeds in the high terraced yard where birds never lingered". *The Festival*: Kingsport's churchyard,
+"where black gravestones stuck ghoulishly through the snow like the decayed fingernails of a gigantic corpse". *The Case of Charles Dexter Ward*: the old hill, its terraces, and the gardens behind Benefit Street.
+
+**The idea: gardens that have come to belong to their dead.** It is the only land that somebody planted on purpose, for their own, and then nobody came. What they chose for a grave has gone on by itself: myrtle has run down every bank, the yews have grown together into shut doors, the weeping elm
+has let its hair down to the ground. Nothing here is wild and nothing is kept. And about one house on Benefit Street grows what nobody planted.
+
+**One shape language, three strokes.** *The curtain*, which goes up, over, and straight down: the long grass, the weeping sedge, the elm made to weep, wisteria, what hangs from the willows. *The mat*, which creeps and closes: periwinkle, the leathery hands of the Christmas rose. *The dried globe*, which
+kept its shape when it died: hydrangeas, everlastings. Between them stand the yews, upright and black: a stop in every sentence. The university next door is clipped, gold and tiled with ivy; here nothing has an edge, and nothing is gold.
+
+**The palette.** Black-green (`#131b19`, `#3c4a45`), slate and rime (`#8d9289`, `#e0e5e4`), and the brown of old paper (`#433530`, `#857065`, `#cbb9a8`). What is pale is in drifts and lies on the dark: white Christmas roses in myrtle, silver sedge before yews. In the shunned yard the grass itself is pale
+and what stands in it is bruised.
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Rime*, *hoar* | long grass that parts at its crown and falls to all sides, its ends white | 0.2–0.56 | the levels of the terraces; *hoar* where the cold lies at night |
+| *Close* | the lawn, as the rabbits keep it | 0.07–0.13 | paths, verges, plots |
+| *Myrtle* | periwinkle, leaf over shining leaf; once in a while its one blue wheel | 0.1–0.2 | every bank, under trees and walls, on graves |
+| *Fallen* | elm and willow leaves | 0.06–0.12 | under trees, at walls |
+| *Hydrangea* | a mound of brown leaves under its dried heads, paper and pewter | 0.75–1.6 | along fences, streets and walls |
+| *Hellebore* | the Christmas rose: hands of black leather, white cups | 0.28–0.46 | in drifts through the myrtle, a ring about each plot |
+| *Pendula* | weeping sedge, its heads hanging in fringes | 0.8–1.25 | terraces, banks, verges |
+| *Immortelle* | everlastings, silver to the ground | 0.46–0.8 | terraces, verges |
+| *Yewflame* | an upright yew in two or three points, black | 1.3–3.5 | by twos and threes, about plots, at walls |
+| *Weeper* | an elm grafted to weep: an umbrella on a wry stem, its curtain to the ground | 2.6–3.6 | the heart of each plot; now and then alone |
+| *Ghostgrass* | the same long grass, queerly pale, all lying toward the house | 0.2–0.74 | the shunned yard |
+| *Ghostweed* | stems that swell where they should not and bend where they have swollen | 0.6–2.1 | the shunned yard |
+| *Wisteria* | grey ropes, a few yellowed leaves, felted pods | to the eaves | fronts, pillars |
+| *Oldbeard* | old man's beard, smoke over black leaves | | ruins, walls, fronts |
+| *Hair* | what a willow lets down | hang 0.7–2.1 | trees |
+
+**The places.** *Verge*: myrtle to the cobbles, and behind it hydrangeas, or Christmas roses before weeping sedge, or everlastings and a small yew. *Terrace*: the levels, pale with long grass. *Bank*: what holds them, dark. *Frost*: low ground, all white. *Shade*: myrtle, leaves, Christmas roses. *Walls*:
+hydrangeas over the fences. *The yard* (the realm's `heart`: the cellar of the shunned house, and eighty metres about it): pale grass with the dead ground showing in it, swollen weeds, and trees that are gnarled or dead. *The glade* is a family's plot: myrtle under a weeping elm, a ring of Christmas roses,
+yews for a wall, two ways in. *The streets* keep their elms and willows in rows.
+
+**How it moves.** What hangs sways from its top, slowly, each string a little after the last; what creeps does not move at all.

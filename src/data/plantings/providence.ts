@@ -11,7 +11,7 @@ const close = (share: number): Grown => ({ form: 'close', share, tall: [0.07, 0.
 const myrtle = (share: number, high = 0.17): Grown => ({ form: 'myrtle', share, tall: [0.1, high] });
 const fallen = (share: number): Grown => ({ form: 'fallen', share, tall: [0.06, 0.12] });
 const hydrangea = (share: number, high = 1.3, thick = 0.26): Grown => ({ form: 'hydrangea', share, tall: [0.75, high], thick });
-const hellebore = (share: number, high = 0.46, thick = 0.66): Grown => ({ form: 'hellebore', share, tall: [0.28, high], thick });
+const hellebore = (share: number, high = 0.46, thick = 0.92): Grown => ({ form: 'hellebore', share, tall: [0.28, high], thick });
 const weeping = (share: number, high = 1.25): Grown => ({ form: 'pendula', share, tall: [0.8, high], thick: 0.5 });
 const immortelle = (share: number, high = 0.8): Grown => ({ form: 'immortelle', share, tall: [0.46, high], thick: 0.7 });
 const open = (share: number): Grown => ({ form: '', share });
@@ -34,7 +34,7 @@ export const PROVIDENCE: Planting = {
         [open(0.34), hydrangea(0.4, 1.15, 0.3), open(0.26)],
         [open(0.16), hellebore(0.24, 0.36), open(0.1), weeping(0.28, 1.1), hydrangea(0.22, 1.3, 0.3)],
         [open(0.4), immortelle(0.3, 0.7), { form: 'yewflame', share: 0.3, tall: [1.3, 1.7], thick: 0.12 }],
-        [open(0.2), hellebore(0.3, 0.36), open(0.5)],
+        [open(0.2), hellebore(0.26, 0.36), open(0.1), hydrangea(0.3, 1.2, 0.3), open(0.14)],
       ],
     },
     { // "long, queerly pale grass, and nightmarishly misshapen weeds in the high terraced yard where birds never lingered"
@@ -52,7 +52,7 @@ export const PROVIDENCE: Planting = {
     { // and what holds their banks: dark under the pale
       id: 'bank', weight: 1, likes: { slope: [0.15, 0.3] },
       floor: [myrtle(0.84, 0.2), fallen(0.16)],
-      drifts: [open(0.14), hellebore(0.34), open(0.14), weeping(0.14), open(0.24)],
+      drifts: [open(0.2), hellebore(0.2), open(0.22), weeping(0.16), open(0.22)],
       tall: { share: 0.2, of: [{ ...YEWS, share: 0.7 }, { ...HEADS, share: 0.3 }] },
     },
     { // where the cold lies at night: white
@@ -64,7 +64,7 @@ export const PROVIDENCE: Planting = {
     {
       id: 'shade', weight: 1.2, likes: { shade: [0.24, 0.5] },
       floor: [myrtle(0.52, 0.18), fallen(0.34), close(0.14)],
-      drifts: [open(0.18), hellebore(0.36), open(0.16), weeping(0.12), open(0.18)],
+      drifts: [open(0.26), hellebore(0.24), open(0.2), weeping(0.12), open(0.18)],
       tall: { share: 0.14, of: [{ ...YEWS, share: 1 }] },
     },
     {
@@ -74,7 +74,7 @@ export const PROVIDENCE: Planting = {
       runs: [
         [hydrangea(0.64, 1.35, 0.36), open(0.36)],
         [weeping(0.34, 1.15), hellebore(0.36), open(0.3)],
-        [hellebore(0.5), open(0.5)],
+        [hydrangea(0.4, 1.2, 0.36), open(0.24), hellebore(0.36)],
         [{ form: 'yewflame', share: 0.34, tall: [1.3, 2.1], thick: 0.16 }, open(0.1), hellebore(0.3), open(0.26)],
       ],
     },
