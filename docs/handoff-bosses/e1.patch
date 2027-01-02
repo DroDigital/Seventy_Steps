@@ -13,3 +13,93 @@ index b44fedd35..2bd8df2a9 100644
    const begins = h.out + 1;
    for (const any of [false, true]) { // (toward where he presses, whatever stands there, before the thinnest limb elsewhere, for he does not know of it; that, for one who presses at a wall)
      for (h.out = begins; h.out <= 3; h.out++) { // by the thinnest that lets him out: between two ropes, and not through a foot; and through its thickest at the last
+diff --git a/tests/holdHelpers.ts b/tests/holdHelpers.ts
+index e109d0e43..5b876fa3c 100644
+--- a/tests/holdHelpers.ts
++++ b/tests/holdHelpers.ts
+@@ -5,6 +5,7 @@ import * as THREE from 'three';
+ import { emptyInput, type InputFrame } from '../src/core/input';
+ import { closesOn, GRIPS, limbOfHand } from '../src/data/grips';
+ import { ENTITIES } from '../src/data/registry';
++import type { EntityDef } from '../src/data/schema';
+ import { SIM } from '../src/data/tuning';
+ import { createActorViews } from '../src/render/actorViews';
+ import { aloftLift } from '../src/render/aloft';
+@@ -20,7 +21,9 @@ import { attacksOf, resolveCreature } from '../src/systems/creatures';
+ import { stepGame } from '../src/systems/game';
+ import type { HoldOut } from '../src/systems/grapple';
+ import { shownFrame } from '../src/systems/heldBlows';
++import { seaTimeOf } from '../src/systems/waterFall';
+ 
++import { picturesOf } from './asDrawn';
+ import { bossGame } from './bossHelpers';
+ 
+ export const VARIANTS = [undefined, 'eldritch', 'boss'] as const;
+@@ -37,6 +40,7 @@ for (const base of ENTITIES) {
+ export interface Held {
+   g: Game;
+   by: number;
++  def: EntityDef; // what `by` is
+   me: number;
+   hits: number[];
+   out: () => HoldOut | null;
+@@ -51,7 +55,8 @@ export function caught(grab: string, more: (g: Game) => void = () => {}): Held {
+   const h = health.get(me)!;
+   h.hp = h.max = 1e5;
+   Object.assign(brain.get(by)!, { state: 'engage', target: me, cooldown: 1e6, aware: 1 });
+-  const seen = ENTITIES.find((e) => e.id === id)!.hidden?.maxSanity;
++  const base = ENTITIES.find((e) => e.id === id)!;
++  const seen = base.hidden?.maxSanity;
+   if (seen !== undefined) g.mind.sanity = seen - 5;
+   const aa = actor.get(by)!;
+   const [bt, tr] = [transform.get(by)!, transform.get(me)!];
+@@ -66,7 +71,7 @@ export function caught(grab: string, more: (g: Game) => void = () => {}): Held {
+   g.events.on('LetGo', (e) => void (out = e.how));
+   for (let i = 0; i < 260 && !g.player.held; i++) stepGame(g, emptyInput());
+   if (!g.player.held) throw new Error(`${grab} does not take hold of him`);
+-  return { g, by, me, hits, out: () => out };
++  return { g, by, def: (variant && resolveCreature(id, variant)) || base, me, hits, out: () => out };
+ }
+ 
+ /** Steps on until he is out of it: `play` says what the hand does on each frame of the hold. */
+@@ -88,9 +93,12 @@ export function modelBytes(asset: string): ArrayBuffer | undefined {
+   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+ }
+ 
+-/** The two of a hold as they are drawn, a step of the game at a time: he posed and tied to it, its clip laid and its hands brought to him (actorViews.ts, models/modelViews.ts). */
+-export function drawn(s: Held) {
+-  const { g, by, me } = s;
++/**
++ * The two of a hold as they are drawn, a step of the game at a time: he posed and tied to it, its clip laid and its hands brought to him (actorViews.ts, models/modelViews.ts). `lives`:
++ * a great adversary with all that is laid over its clip (render/models/life), as the picture has it, and not its clip alone.
++ */
++export function drawn(s: Held, lives = false) {
++  const { g, by, def, me } = s;
+   const { transform, actor, body, brain } = g.ecs.c;
+   for (const id of g.ecs.c.model.keys()) if (id !== me) g.ecs.c.model.delete(id); // (its body is drawn here)
+   const asset = body.get(by)!.hurt!;
+@@ -104,12 +112,21 @@ export function drawn(s: Held) {
+     views.update(0, (time += 1 / SIM.hz));
+     const a = actor.get(by)!;
+     const [tr, hold] = [transform.get(by)!, g.player.held];
+-    const def = a.moves[a.move ?? ''];
++    const [who, grab] = [hold?.by === by ? meeting(me) : null, hold?.by === by ? hold.move : null];
++    if (lives) {
++      const { post } = body.get(by)!;
++      const at = { x: tr.pos.x, y: tr.pos.y + hoverOf(brain.get(by)) + aloftLift(a, 1), z: tr.pos.z };
++      const living = picturesOf(g).shown({ id: by, def, ...at, yaw: post ?? tr.yaw, facing: post === undefined ? undefined : tr.yaw, alpha: 1 }, seaTimeOf(g) + 1 / SIM.hz, () => {})!;
++      living.lay(at.x, at.y, at.z, scratch, mats);
++      layGrip(model, grips, grab, who, scratch, mats, body.get(by)!.height / model.height, 1 / SIM.hz);
++      return;
++    }
++    const move = a.moves[a.move ?? ''];
+     const clip = model.clips.get(a.move ?? '') ?? model.clips.get('idle')!;
+     const scale = body.get(by)!.height / model.height;
+-    sampleClip(clip, def ? clipFrame(clip, Math.min(def.frames, shownFrame(a, 1)), def.frames, def.hit?.window) : 0, pose);
++    sampleClip(clip, move ? clipFrame(clip, Math.min(move.frames, shownFrame(a, 1)), move.frames, move.hit?.window) : 0, pose);
+     boneMatrices(model, pose, { x: tr.pos.x, y: tr.pos.y + hoverOf(brain.get(by)) + aloftLift(a, 1), z: tr.pos.z, yaw: body.get(by)!.post ?? tr.yaw, scale }, scratch, mats, 0);
+-    layGrip(model, grips, hold?.by === by ? hold.move : null, hold?.by === by ? meeting(me) : null, scratch, mats, scale, 1 / SIM.hz);
++    layGrip(model, grips, grab, who, scratch, mats, scale, 1 / SIM.hz);
+   };
+   draw();
+   const figure = new Map(views.figures()).get(me)!;

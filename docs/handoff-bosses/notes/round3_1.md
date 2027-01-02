@@ -14,3 +14,5 @@
 - high_priest_eldritch: veil=silk closes over (size), lamp=SITS_FAT, mask=crouch+thrust, wounds body/mask/lamp/flute/pawR/robe remade; films hp/b0..b6; test+commit next
 - whisperer: tests 43 passed, committed
 ## umr_at_tawil: started (films um/)
+- umr: arrive/yield ONE_CLOTH (cape and stalk gone), folds sleeve falls; phase@2 stillness + sphere hanging alone = the sheet's (docs/creature_models/umr: 'It stays where it was, lit, in the air. He is hung as if carved'); arch sphere in sight from the player's view. Tests running (r3seq.sh)
+## zann_window_thing started
