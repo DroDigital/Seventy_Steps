@@ -91,7 +91,7 @@ export const BLACK_WOOD: Planting = {
     hearts: [{ ...CAGE, share: 0.5, tall: [2, 2.9] }, { ...RAMS, share: 0.28, tall: [1.6, 2.3], many: [2, 3] }, { ...SLOES, share: 0.22, tall: [2, 2.6], many: [3] }],
   },
   groves: [
-    { groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3, every: 7 }, kinds: [{ kind: 'tree', form: 'sinew', weight: 1, tall: [8, 11], stout: 1.5 }] }, // "close as ribs": pair by pair down the way in
+    { groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3.8, every: 7.5 }, kinds: [{ kind: 'tree', form: 'sinew', weight: 1, tall: [8, 11], stout: 1.5 }] }, // "close as ribs": pair by pair down the way in
     {
       groves: 330, lone: 360, radius: [13, 27], apart: 4.1,
       kinds: [

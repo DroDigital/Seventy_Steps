@@ -220,7 +220,7 @@ function skins(b: Brush, r: Rng): void {
   painted(b, 'bag', (x, y) => { // (round it, and up from its teats to the stalk)
     const [u, t] = [x / 256, y / 256];
     const vein = Math.min(...[0, 1, 2].map((n) => Math.abs((((u * (3 + 2 * n) + 0.2 * Math.sin(t * (7 + 3 * n) + n * 2) + 0.9 * cloud(x, y, 44, n + 2)) % 1) - 0.5) / (3 + 2 * n))));
-    return [lit(mixed(mixed(mixed(FAWN, FLESH, 0.3 + 0.5 * clouds(x, y, 50, 4)), LIVER, ramp(0.5, 1, t) * 0.9 + 0.4 * ramp(0.2, 0, t)), LIVER, 0.5 * ramp(0.011, 0.002, vein)), 0.8 + 0.34 * clouds(x, y, 22, 7)), 1];
+    return [lit(mixed(mixed(mixed(FAWN, FLESH, 0.3 + 0.5 * clouds(x, y, 50, 4)), LIVER, ramp(0.45, 1, t) * 0.9 + 0.4 * ramp(0.2, 0, t)), LIVER, 0.36 * ramp(0.01, 0.002, vein)), (0.74 + 0.4 * clouds(x, y, 16, 7)) * (0.88 + 0.16 * Math.abs(Math.sin(t * 34 + 3 * cloud(x, y, 30, 2))))), 1];
   });
   const clutch = b.pen('clutch');
   for (let k = 0; k < 46; k++) {
@@ -533,7 +533,11 @@ const bearers: Form = {
       rod(b, line, (t) => high * (0.036 - 0.016 * t), by(level, 4, 3, 3), 'rib', { light: [0.5, 0.96], flex: 0.3, v: [0, 0.5], bough: [0, 0.03], phase });
       const tip = line[line.length - 1]!;
       const hung = unit(v((r() - 0.5) * 0.2, -1, (r() - 0.5) * 0.2));
-      turned(b, SHEET, plus(tip, hung, big * 2.05), ([[0.02, 0.06], [0.66, 0], [1, 0.5], [0.8, 1.15], [0.36, 1.7], [0.16, 2.2]] as const).map(([out, up]) => [out * big, up * big] as const), by(level, 9, 6, 4), { cell: 'bag', axis: unit(v(-hung.x, 1, -hung.z)), flex: 0.3, light: (_, t) => 1.04 - 0.3 * t, wave: (a) => 1 + 0.07 * Math.cos(a * TURN * 2), bough: [0.05, 0.03], phase });
+      turned(b, SHEET, plus(tip, hung, big * 2.05), ([[0.02, 0.1], [0.74, 0], [1.04, 0.42], [0.96, 0.96], [0.56, 1.46], [0.16, 2.1]] as const).map(([out, up]) => [out * big, up * big] as const), by(level, 9, 6, 4), { cell: 'bag', axis: unit(v(-hung.x, 1, -hung.z)), flex: 0.3, light: (_, t) => 1.04 - (level ? 0.52 : 0.3) * t, wave: (a) => 1 + 0.17 * Math.cos((a + phase) * TURN * 2), bough: [0.05, 0.03], phase });
+      if (level === 0) for (let q = 0; q < 3; q++) { // (and the hair of what it hangs from, down over it)
+        const out = bearing(q * 2.1 + phase * 6);
+        b.strip([plus(plus(tip, UP, 0.02), out, 0.005), plus(plus(tip, hung, big * 0.6), out, big * 0.66), plus(plus(tip, hung, big * 1.5), out, big * 1.1)], () => big * 0.72, unit(cross(UP, out)), 'lockB', { flex: 0.3, light: [0.96, 1.1], normal: unit(plus(out, UP, 0.5)), bough: [0.03, 0.05], phase });
+      }
       if (level === 0) for (let q = 0; q < 4; q++) turned(b, SHEET, plus(plus(tip, hung, big * 2.02), bearing(q * 1.57 + 0.5), big * 0.42), [[0.01, -big * 0.56], [big * 0.13, -big * 0.46], [big * 0.24, big * 0.2]], 5, { cell: 'bag', flex: 0.3, map: (u, t) => [u, 0.02 + 0.1 * t], light: () => 0.8, bough: [0.06, 0.05], phase });
     }
   },
