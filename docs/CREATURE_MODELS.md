@@ -1103,7 +1103,8 @@ their glint from afar there.
 
 **Laid anew.** Two things keep their own uncut triangles and get one full-colour picture, `<id>_laid.jpg`, each of whose texels is the original's own colour at that place, two to a pixel of the game or as fine as the original has it. The pieces laid many times on one body
 (`ANEW`: Shub-Niggurath's ropes, a yithian's limbs): cut along the islands of the original, a limb laid twelve times would cost twelve times the cuts. And of every other piece the triangles that still show what is not due there when all is cut (`STUBBORN`): before that was done a cat's flank had
-facets of the wrong fur on it, and a sailor's coat black splinters of its own lining. That is a second sampling, in plain words a bake; nothing is painted, evened or brought to a palette in it.
+facets of the wrong fur on it, and a sailor's coat black splinters of its own lining. That is a second sampling, in plain words a bake; nothing is painted, evened or brought to a palette in it. A small triangle that lies across an edge (a lip, a border of two colours) is first held
+place by place against what is due at each (`WITHIN` in `wear_fit.py`): its one middle and its mean disagree though nothing on it is wrong, and laid anew for that it had become a flat chip of colour at the corner of a mouth.
 
 **Where a body goes past its picture.** A mesh has places the generator never made: a stump that was closed, a flank swollen in code, a hole filled where a stray pipe was cut off. What lies nearest in the picture is then a rim, drawn out into streaks. Such a place wears the creature's own skin from right beside it,
 told in its `_wear.py`: copies of its triangles, moved there by a turn and added to its `Source` (`wamp_wear.py`, `deep_one_eldritch_wear.py`), or its cloth turned over the hole's edge, a second `Carried` `fused` with the piece (`ancient_ones_wear.py`; its own `laid` goes before the kits' `TABLE`). A limb the generator did not

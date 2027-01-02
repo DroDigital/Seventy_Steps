@@ -1,4 +1,4 @@
-"""python3 -I saver.py [--once]: keeps the work safe while nobody looks. Every ten seconds: what has been dressed (worn/, unless its name still waits in q7.txt: it is dressed again soon) is put into the
+"""python3 -I saver.py [--once]: keeps the work safe while nobody looks. Every ten seconds: what has been dressed (worn/, a minute after it was written) is put into the
 repository with the pictures it wears, the drafts, notes, lists and scripts go into .handover/, and everything is staged. Every four minutes: a commit ("Autosave ...", without the tests: [skip ci]) and a push
 to the session's own branch. Never forces; a push that is refused is tried again and told in logs/saver.log. Its lock (git.lock) is taken by every git command of the leader too."""
 import fcntl, glob, hashlib, os, re, shutil, subprocess, sys, time
@@ -33,10 +33,10 @@ def put(path, data):
 seen = {}
 def models():
     """The dressed bodies that are settled: into the repository, with their hurt shapes held to the new bytes. Returns the files to stage."""
-    out, wait, now = [], names('q7.txt'), time.time()
+    out, now = [], time.time()
     for p in sorted(glob.glob(S + '/worn/*.s7m')):
         i, t = os.path.basename(p)[:-4], os.path.getmtime(p)
-        if i in wait or seen.get(i) == t or now - t < (300 if i in names('held7.txt') else 60): continue
+        if seen.get(i) == t or now - t < 60: continue
         new = open(p, 'rb').read(); meta, _ = s7m.unpack(new)
         pics = [f'{R}/public/creatures/textures/{q["texture"]}.jpg' for q in meta['sheet']['pieces']]
         if not all(map(os.path.exists, pics)): say(i, 'lacks a picture'); seen[i] = t; continue
