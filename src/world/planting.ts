@@ -335,8 +335,12 @@ function tallIn(plan: Plan, r: Rect, see: (g: Growth) => void): void {
     if (gladeAt(plan, x, z).glade) continue;
     const place = places[plan.place[nearest(sheet, x, z)]!]!;
     const t = place.tall;
-    if (!t || c >= t.share) continue;
-    groupAt(plan, weigh(t.of, c / t.share), place, x, z, hash2(i, j, 41), hash2(i, j, 43), r, see);
+    if (!t) continue;
+    const near = t.gathers ? smooth((valueNoise(x / t.gathers, z / t.gathers, 127) - 0.34) / 0.3) : 0.5; // (1 in the midst of a company, 0 between two)
+    const share = t.share * 2 * near;
+    if (c >= share) continue;
+    const kind = t.gathers ? wander(valueNoise(x / (t.gathers * 1.4), z / (t.gathers * 1.4), 131) * 3 + (hash2(i, j, 47) - 0.5) * 0.3) : c / share;
+    groupAt(plan, weigh(t.of, kind), place, x, z, hash2(i, j, 41), hash2(i, j, 43), r, see);
   }
   for (const q of sheet.glades) if (q.x > r.x0 - WIDE && q.x < r.x1 + WIDE && q.z > r.z0 - WIDE && q.z < r.z1 + WIDE) groupAt(plan, weigh(glades!.hearts, q.seed), null, q.x, q.z, (q.seed * 7.3) % 1, (q.seed * 3.9) % 1, r, see);
 }
