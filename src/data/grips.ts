@@ -142,7 +142,7 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   blackman_choke: { style: 'throat', hands: PALMS, worry: [46, 66], end: 'dropped', off: [0, -0.16] },
   blackman_seize: { style: 'throat', hands: PALMS, worry: [46, 66], end: 'dropped', off: [0, -0.16] },
   haunter_talon: { style: 'clasp', hands: ['fore', 'mouth'], worry: [46, 58], end: 'flung', on: [] },
-  gorgon_coil: { style: 'wrapped', hands: ['knotL', 'knotR'], worry: [47, 61], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [0, 7], arcs: -1 },
+  gorgon_coil: { style: 'wrapped', hands: ['knotL', 'knotR'], worry: [47, 61], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [0, 8], arcs: -1 },
   lilith_embrace: { style: 'clasp', hands: CLAWS, worry: [45, 64], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [2, 5] },
   shunned_elbow: { style: 'engulfed', hands: ['lapMid', 'knee'], worry: [50, 61], end: 'flung', on: [] },
   pit_reach: { style: 'wrapped', hands: ['tipLong'], worry: [42, 49], end: 'flung', on: ['waistL'], limb: [0, 5], off: [0, -0.19] },

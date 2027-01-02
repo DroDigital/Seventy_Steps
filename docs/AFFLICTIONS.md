@@ -269,6 +269,13 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
   wrist at its end. So the hand is turned in its place until its fingers point where its forearm does, and the elbow is swung about the line from the shoulder to the hand, each as little as will do. Once it has hold it
   stays as it lies, and each picture goes on from the last, so that no elbow is on one side now and on the other then. Which way a palm looks is read off the model by its thumb where the model's own point lies on the
   knuckles: the hybrid had throttled him with the backs of its hands. `tests/gripHands.test.ts` holds all of it over every hold: the hands on him, the palms to him, the wrists within what they do, and no jump.
+- **What winds about him goes all the way round** (2027-01-02, `render/heldCoil.ts`, `HOLD_COILS` in `data/holdTuning.ts`). The Gorgon's braids and the rope of Martin's Beach lay on his side with their ends and went no
+  further: a strand with eight joints cannot go round a man's ribs. From where it lies on him a coil goes on now, as thick as it at first and thinner as it goes, behind his back and round, closer as he is hurt and wider as he
+  wrenches; it runs round him in a third of a second as it takes him, and back off him, slack, as he comes free. Between its maker and him a strand hangs or rears in one even curve (`arcs`, `data/grips.ts`): it had been bent as an
+  arm is, with an elbow in it.
+- **A horror as tall as a house keeps its hands on him.** After each blow such a one bows its head within his reach, and that bow was laid over its grab while it still had him: Cthulhu's claws were as much as six metres from
+  where he hung, Mother Hydra's and the Colossus's off him too. It bows when it has let him go (`systems/hurt.ts`).
+- **He is drawn as high as he is lifted** (`render/heldTie.ts`): the ball by which his body was looked for had stayed on the ground, and close by, he was not drawn at all in the claws of whatever had him five metres up.
 - What is not built to reach him goes to him: it bends over him (`stoops`), he is bowed toward it where it is half his height (`bows`), or it is carried by its own grip, as Brown Jenkin is on his coat (`clings`).
 - Where its hands are, frame by frame, is read off the models (`tools/grip_paths.mjs`, `data/gripPaths.ts`), so that he is held where they are and goes with them.
 - His own hands go to what holds him: to the wrists at his throat, against the breast that crushes him.
