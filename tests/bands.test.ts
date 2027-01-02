@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getEntity } from '../src/data/registry';
 import { encounters, measure, tally, type Tally } from './bandRuns';
 import { misses, EACH } from './bands';
-import { PERSONAS, personaFight } from './personas';
+import { PERSONAS, personaFight, type Tried } from './personas';
 
 const FIGHTS = 6;
 /** One of the first hours, one of the deep and one of the last: each with the share one who never dodges may win of it with everything bought. */
@@ -34,6 +34,13 @@ describe('the three players of the rebalance', () => {
     const run = personaFight({ id: 'dr_munoz', kit: { levels: s.levels, reinforced: 0, doses: 0, draughts: 0 }, persona: PERSONAS.masher, seed: 1, tried: { health: 0.01, damage: 1 } });
     expect(run.won).toBe(true);
     expect(def.stats).toEqual(was);
+  });
+
+  it('leave what is not said of a horror as it is: with other health alone it strikes as hard as ever', () => { // (it did no harm at all, and every band told from that was wrong: 2027-01-02)
+    const kit = { levels: encounters()[0].levels, reinforced: 0, doses: 0, draughts: 0 };
+    const of = (tried?: Tried) => personaFight({ id: 'dr_munoz', kit, persona: PERSONAS.masher, seed: 1, tried });
+    expect(of({ health: 1 })).toEqual(of());
+    expect(of({ damage: 1 })).toEqual(of());
   });
 
   it('are held to their bands: a win too many or too few is told, and a fight too short or too long', () => {

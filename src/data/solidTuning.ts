@@ -20,7 +20,9 @@ export const SOLID = {
   herdsOn: 0.005, // ...but by this much more each frame: it goes on coming round at him, far slower than he walks
   aside: 0.7, // before a body that walks on at him, how much of the push goes to the side he stands nearer: he comes round it, and is not ground along in front
   skin: 0.004, // metres he may be within a part and count as clear of it
-  gains: 0.02, // the share of a step of his that has to be left of it, the way he goes, for him to take it: else he leans on what is there, and stands
+  gains: 0.02, // the share of a step of his that has to be left of it, the way he goes, for him to take it: else he leans on what is there, and stands...
+  regains: 0.5, // ...and this much of it, for so many frames after a part has moved him, if it goes back in where he was: between two limbs that breathe he was shaken to and fro at every step...
+  settles: 20,
 
   // A blow is a hit, not a push.
   lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged

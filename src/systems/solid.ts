@@ -43,6 +43,9 @@ export function isSolid(g: Game, id: Entity): boolean {
 /** What is kept of each who is held off: how fast he is being moved, how long he has pressed and got nowhere, and what has let him in. */
 interface Hold {
   pace: number;
+  putX: number; // how what came into him last moved him...
+  putZ: number;
+  settles: number; // ...and for how many frames yet he does not press back in there
   deep: number; // how deep he still stood in a part as the last step ended
   pressed: number;
   slowed: number; // and for how long something has been in his way at all
@@ -69,7 +72,7 @@ const herded = new WeakMap<Body, { far: number; frame: number }>();
 
 const holdOf = (b: Body): Hold => {
   let h = holds.get(b);
-  if (!h) holds.set(b, (h = { pace: 0, deep: 0, pressed: 0, slowed: 0, paced: 0, aboutX: Infinity, aboutZ: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
+  if (!h) holds.set(b, (h = { pace: 0, putX: 0, putZ: 0, settles: 0, deep: 0, pressed: 0, slowed: 0, paced: 0, aboutX: Infinity, aboutZ: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
   return h;
 };
 
@@ -505,10 +508,12 @@ function hold(g: Game, who: Entity): void {
   if (from !== tr.pos) {
     const [wantX, wantZ] = [tr.pos.x - from.x, tr.pos.z - from.z];
     const gains = clear(y, radius, height) > SOLID.skin ? 0 : (atX - from.x) * wantX + (atZ - from.z) * wantZ;
-    if (gains <= SOLID.gains * (wantX * wantX + wantZ * wantZ)) [atX, atZ] = [from.x, from.z]; // (he leans on it, and stands: in the nook of two of its parts each step went along one and back along the other, and he shuddered, 2027-01-02)
+    const again = h.settles > 0 && (atX - from.x) * h.putX + (atZ - from.z) * h.putZ < -0.3 * Math.hypot(atX - from.x, atZ - from.z) * Math.hypot(h.putX, h.putZ); // (and back in where it has just had him out of, not along it)
+    if (gains <= (again ? SOLID.regains : SOLID.gains) * (wantX * wantX + wantZ * wantZ)) [atX, atZ] = [from.x, from.z]; // (he leans on it, and stands: in the nook of two of its parts each step went along one and back along the other, and he shuddered, 2027-01-02)
   }
   tr.pos.x = atX;
   tr.pos.z = atZ;
+  const [steppedX, steppedZ] = [atX, atZ];
 
   // and what has come into him moves him
   let deep = 0;
@@ -516,12 +521,14 @@ function hold(g: Game, who: Entity): void {
     deep = Math.max(deep, allow[k]);
     allow[k] = 0;
   }
+  h.settles = Math.max(0, h.settles - 1);
   if (deep > SOLID.skin) push(g, h, who, tr, from, radius, height, deep);
   else {
     h.pace = Math.max(0, h.pace - SOLID.ramp);
     h.sought = 0;
   }
   const [px, pz] = [tr.pos.x, tr.pos.z];
+  if (Math.hypot(px - steppedX, pz - steppedZ) > SOLID.skin) [h.putX, h.putZ, h.settles] = [px - steppedX, pz - steppedZ, SOLID.settles];
   resolveCapsule(g.world, tr.pos, radius, height, who === g.player.id && !!g.overworld);
   if (Math.hypot(tr.pos.x - px, tr.pos.z - pz) > 1e-4 && worst(tr.pos.x, y, tr.pos.z, radius, height) > SOLID.meets) giveRoom(g, tr, y, radius, height);
   h.deep = worst(tr.pos.x, y, tr.pos.z, radius, height);
