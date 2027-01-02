@@ -48,9 +48,10 @@ def _priest_hide(p):
     broad = _broad(p, hide > 0.01)
     skin = hide * (1.0 - paws)
     fringe = _fringed(p, ramp(74, 80, hue) * ramp(0.040, 0.055, p.strength))
+    fringe = np.maximum(fringe, ramp(0.060, 0.075, p.strength) * ramp(0.38, 0.42, y))  # (and its orange cord, a thread of which lay over the rim of the hide)
     cold = ramp(0.014, 0.004, p.ab[..., 1])  # (bluish, in what was shade)
     pit = skin * ramp(0.06, 0.08, x) * ramp(0.19, 0.16, x) * ramp(0.44, 0.47, y) * ramp(0.58, 0.55, y) * ramp(0.10, 0.13, z)  # where the forelimb leaves the breast
-    gash = skin * p.ball((0.182, 0.494, 0.162), 0.040, soft=0.5)  # (the lit edge of that crease)
+    gash = skin * np.maximum.reduce([p.ball((0.197, 0.504, 0.153), 0.060, soft=0.4), p.ball((0.232, 0.576, 0.080), 0.058, soft=0.35), p.ball((0.188, 0.566, 0.105), 0.045, soft=0.4)])  # (the lit edge of that crease, and the crease over the forelimb, which the longer limb has in the middle of its shoulder)
     black = np.maximum.reduce([skin * ramp(0.44, 0.30, broad), fringe, pit * ramp(0.018, 0.010, p.ab[..., 1]), gash])
     p.evened(0.60, 0.80, paws, wide=0.05, most=2.8)
     p.evened(0.62, 0.90, skin * ramp(0.58, 0.44, broad), wide=0.05, most=3.5)
