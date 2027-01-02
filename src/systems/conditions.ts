@@ -49,6 +49,7 @@ export function stands(g: Game, c: Cond, who?: string): boolean {
   if (c.just !== undefined && (who === undefined || c.just !== sameMeeting(g, who))) return false;
   if (c.carries !== undefined && !ow?.read.has(errandName(c.carries))) return false;
   if (c.has === 'laudanum' && g.player.laudanum <= 0) return false;
+  if (c.in !== undefined && c.in !== ow?.region) return false;
   if (c.claimed !== undefined && c.claimed !== claimed(g)) return false;
   if (c.helped && (who === undefined || !isVoice(g, who))) return false;
   if (c.free !== undefined && c.free !== freeHand(g)) return false;

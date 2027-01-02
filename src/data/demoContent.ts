@@ -46,7 +46,7 @@ export const KEEP = {
   placeQuests: ['both_hands_free', 'left_glove', 'one_more_reading', 'three_and_two', 'what_did_they_do'],
   placeThings: ['black_case', 'left_hand_glove', 'surveyors_muffler', 'field_book', 'last_letter', 'nickel_cross'],
   /** Whoever else can be spoken with (data/asks/): the tall man, whose courtesy, errands and first step the demo has. */
-  strangers: ['tall_man'],
+  strangers: ['tall_man', 'tall_man_here'],
   /** The deeds of the Tall Man's path that can be done in its two realms (data/deeds.ts), which is enough for the first of its three steps (systems/steps.ts). */
   deeds: [
     'nothing_seen', 'left_gilman', 'cold_doctor', 'kept_leaf', 'amulet_kept', 'a_rat', 'courtesy_hub', 'courtesy_arkham', 'at_rest',

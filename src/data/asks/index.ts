@@ -40,6 +40,10 @@ import { PEASLEE } from './peaslee';
 import { ROBBER } from './robber';
 import { SCULPTOR } from './sculptor';
 import { SILVER_KEY } from './silver_key';
+import { TALL_MAN } from './tall_man';
+import { TALL_MAN_CORNER } from './tall_man_corner';
+import { TALL_MAN_COURT } from './tall_man_court';
+import { TALL_MAN_HERE } from './tall_man_here';
 import { UMR_AT_TAWIL } from './umr_at_tawil';
 import { WIDOW } from './widow';
 import { WILLETT } from './willett';
@@ -82,6 +86,10 @@ export const ASKS: Readonly<Record<string, Asks>> = {
   robber: ROBBER,
   sculptor: SCULPTOR,
   silver_key: SILVER_KEY,
+  tall_man: TALL_MAN,
+  tall_man_corner: TALL_MAN_CORNER,
+  tall_man_court: TALL_MAN_COURT,
+  tall_man_here: TALL_MAN_HERE,
   umr_at_tawil: UMR_AT_TAWIL,
   widow: WIDOW,
   willett: WILLETT,

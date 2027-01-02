@@ -63,6 +63,9 @@ export function came(g: Game): void {
   if (stirring) stirring.since = 0; // (and nothing stirs in his sleeve, nor does the kitten come, within the minute)
 }
 
+/** Something of it came within the last minute and a bit. */
+export const justCame = (g: Game): boolean => !!g.overworld?.influence && seconds(now(g) - g.overworld.influence.came) < STILL.stir;
+
 const isNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
 const isKind = (k: unknown): k is WrongChannel => typeof k === 'string' && Object.hasOwn(WRONG_AT_MOST, k);
 function wrongFrom(kept: unknown): WrongNow[] {

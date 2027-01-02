@@ -87,7 +87,7 @@ import { npcLife } from './npcLife';
 import { claimHand, claimSystem, registerClaim } from './claim';
 import { claimAfterSystem } from './claimAfter';
 import { songSystem } from './claimSung';
-import { influenceSystem } from './influence';
+import { influenceSystem, registerInfluence } from './influence';
 import { tallManSystem } from './tallMan';
 import { emptyInput } from '../core/input';
 import { candleSystem } from './candles';
@@ -224,6 +224,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerCompany(g); // ...and at the second of them a small black kitten sits on the other side of the sign (8.3)
   registerAgainst(g); // ...and somebody makes a noise against the song (8.5)
   registerCompanySigns(g); // ...and a name that comes to the page leaves something small to be seen (8.3)
+  registerInfluence(g); // ...and what it has left in his mind hears of what happens (docs/OUTSIDENESS.md 6)
   registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);

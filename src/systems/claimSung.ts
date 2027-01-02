@@ -13,6 +13,7 @@ import { SIM } from '../data/tuning';
 import { inDungeon } from '../world/terrain';
 import { coveredAt } from '../world/openings';
 import { NIGHT_LANDS } from './claimLands';
+import { justCame } from './influenceState';
 import { speechless } from './claimStill';
 import type { Game } from './components';
 import { claimed, outsideStage } from './outsideness';
@@ -81,6 +82,9 @@ function end(g: Game, now: Singing, by: string | null, whole: boolean): void {
   g.events.emit('SungThrough', { what: now.what, n: now.n, by });
 }
 
+/** Seconds since anything was last sung. */
+export const sungSince = (g: Game): number => (g.overworld?.singing ? 0 : watches.get(g)?.since ?? Infinity);
+
 /** Every step. */
 export function songSystem(g: Game): void {
   const ow = g.overworld;
@@ -99,7 +103,7 @@ export function songSystem(g: Game): void {
   w.since = speechless(g) ? 0 : w.since + 1 / SIM.hz; // (after the night itself nothing is said, and nothing sung, for as long as between two songs)
   if (g.frame % SUNG_WHEN.looks !== 0) return;
   w.calm = openSky(g) ? w.calm + SUNG_WHEN.looks / SIM.hz : 0;
-  if (w.calm < SUNG_WHEN.calm || w.since < SUNG_WHEN.apart) return;
+  if (w.calm < SUNG_WHEN.calm || w.since < SUNG_WHEN.apart || justCame(g)) return; // (nor within the minute of a word in his head: influenceState.ts)
   const next = nextSong(g);
   if (next) sing(g, next);
 }

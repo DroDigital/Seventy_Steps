@@ -182,6 +182,7 @@ export interface GameEvents {
   SeenThrough: { id: string }; // something that was a little wrong, looked at again
   TallMan: { here: boolean; at?: V3; why?: string }; // the tall man stands somewhere, or is gone (tallMan.ts)
   Courtesy: { realm: string; taken: boolean }; // what he offers when a land's first horror has fallen
+  Kindness: { what: 'wounds' | 'doses' | 'echoes' | 'place' | 'more'; land: string; at: V3 }; // ...and it is done, at once: what was wanting, and where the investigator stands (tallManSays.ts)
   Bargained: { stone: string; at: V3 }; // something laid on a white stone (bargains.ts)
   Lashed: { act: string; at: V3; target: Entity | null }; // a limb of the investigator's goes out (outsideActs.ts)
   LashRefused: { why: 'mount' | 'breath' | 'none' }; // ...or cannot

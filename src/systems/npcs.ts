@@ -17,14 +17,14 @@ import { handedKey, laidKey } from '../data/outsideKeys';
 import { isPlaceFolk, leadsOf } from '../data/placePeople';
 import { SHUT_INS, shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
-import { isStranger } from '../data/strangers';
+import { isHim, isStranger, oneOf } from '../data/strangers';
 import { worldLayout } from '../world/placements';
 import { personSpot } from '../world/personAt';
 import { shutInSpot } from '../world/shutInAt';
 import { DIRS } from '../world/worldMap';
 import { actFor } from './actFor';
 import { hunted } from './checkpoints';
-import { careWaits } from './answers';
+import { careWaits, talkBegins } from './answers';
 import { isAway, isGone } from './careKept';
 import type { Game } from './components';
 import { holds, stands } from './conditions';
@@ -33,6 +33,7 @@ import { atAct, managed } from './npcLife';
 import { rumorFor } from './omens';
 import { asked, caughtUp, isDone, talked } from './quests';
 import { remarkNow } from './remarks';
+import { hisLines } from './tallManSays';
 import { horrorGrade } from './threat';
 
 export const NPC_PREFIX = 'npc:';
@@ -97,8 +98,11 @@ export function voice(g: Game, e: Entity, roster: string): void {
   if (n) g.ecs.c.npc.set(e, n.id);
 }
 
+/** Whoever has no topics: what they say is put together as they are spoken with (the tall man's: tallManSays.ts). */
+const NOTHING: Topic = { lines: [] };
+
 /** What they would talk about now: what they say instead of the rest, while it holds (data/asks/types.ts `Asks.instead`); else the first of their topics that holds, else the last. */
-export const topicOf = (g: Game, n: Speaker): Topic => [...(asksOf(n.id)?.instead ?? []), ...n.topics].find((t) => stands(g, t, n.id)) ?? n.topics[n.topics.length - 1]!;
+export const topicOf = (g: Game, n: Speaker): Topic => [...(asksOf(n.id)?.instead ?? []), ...n.topics].find((t) => stands(g, t, n.id)) ?? n.topics[n.topics.length - 1] ?? NOTHING;
 
 /** Their thanks, once, after what they asked was done. */
 function thanksOf(g: Game, n: Speaker): readonly string[] {
@@ -138,16 +142,17 @@ function sequelOf(g: Game, id: string): readonly string[] {
 export function talk(g: Game, id: string): void {
   const n = speakerDef(id);
   if (!n || isAway(g, id)) return;
-  if (isPlaceFolk(id) && hunted(g)) { // (2026-12-28: a talk shelters, and among a place's guard that would win every fight. A sign refuses its rest for the same reason; at the signs and the doors it is as it was)
+  if ((isPlaceFolk(id) || isHim(id)) && hunted(g)) { // (2026-12-28: a talk shelters, and among a place's guard that would win every fight. A sign refuses its rest for the same reason; at the signs and the doors it is as it was)
     g.events.emit('TalkRefused', { npc: id, why: 'hunted' });
     return;
   }
+  talkBegins(g);
   caughtUp(g, id);
   const topic = topicOf(g, n);
   const unready = topic.unready && horrorGrade(g, topic.unready.boss) !== 'within' ? topic.unready.lines : [];
   const own = [...thanksOf(g, n), ...sequelOf(g, id)];
   const remark = remarkNow(g, id); // (of their own accord, once: before what is on their mind; not where they have had a word on somebody they sent one to)
-  const lines = [...own, ...(remark?.lines ?? []), ...topic.lines, ...unready, ...careWaits(g, id)];
+  const lines = [...own, ...(remark?.lines ?? []), ...(isHim(id) ? hisLines(g, id, !!remark) : []), ...topic.lines, ...unready, ...careWaits(g, id)];
   const page = topic.page ?? remark?.page; // (one opens at the end of a talk; the other lies in the journal)
   talked(g, id, topic.leaves);
   if (topic.starts) asked(g, topic.starts, id);
@@ -157,7 +162,7 @@ export function talk(g: Game, id: string): void {
   }
   if (topic.page) g.overworld?.told.add(handedKey(id, topic.page.title));
   greet(g, id);
-  g.overworld?.met.add(id);
+  g.overworld?.met.add(oneOf(id));
   g.player.listening = npcEntity(g, id) ?? null; // turned to them, the camera framing them (round 12) until the hand turns it (round 68)
   g.player.glance = false;
   const rumor = n.voice || isStranger(id) || isGone(g, id) || shutIn(id) || isPlaceFolk(id) ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it; nor does one who never goes out)

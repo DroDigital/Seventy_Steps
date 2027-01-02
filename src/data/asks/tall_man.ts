@@ -11,7 +11,7 @@
 import { courtesyDeed } from '../deeds';
 import { CARE_IDS } from '../careFolk/types';
 import { byHandKey, deedKey, gaveKey, heardKey, lostKey, slippedKey, stepTaken, turnedKey } from '../outsideKeys';
-import { CHALK, INSTRUMENT, LETTER_PAGE, REST } from '../questsTallMan';
+import { CHALK, ERRANDS_STAND, INSTRUMENT, LETTER_PAGE, REST } from '../questsTallMan';
 import { ask, at, during } from '../topics';
 import { ASK_KEY } from './common';
 import { THE_NAME, THE_OATH, THE_THRONE, refused } from './tallManSteps';
@@ -45,7 +45,7 @@ const NOTHING_LEFT: Inquiry = ask('work_none', WORK, '[kindly] Not tonight. Sit 
 /** Each of these while `quest` has been taken up, whether it is done or not. */
 const begun = (quest: string, last: number, row: Inquiry): Inquiry[] => [...Array.from({ length: last + 1 }, (_, i) => i), 'done' as const].flatMap((s) => during(quest, s, { ...row, id: `${row.id}_${s}` }));
 
-const ERRANDS_OF_HIS: readonly Inquiry[] = [
+const ERRANDS_OF_HIS: readonly Inquiry[] = !ERRANDS_STAND ? [NOTHING_LEFT] : [
   ERRAND_CHALK,
   ...begun(CHALK, 0, ERRAND_LETTER),
   ...(__DEMO__ ? begun(REST, 0, NOTHING_LEFT) : [...ERRAND_GLASS.flatMap((row) => begun(REST, 0, row)), ...begun(INSTRUMENT, 1, NOTHING_LEFT)]),

@@ -33,6 +33,7 @@ import { firstPaled } from '../systems/book';
 import { palingLine, type PageLine } from '../systems/bookWords';
 import type { Game } from '../systems/components';
 import { calledNow } from '../systems/known';
+import { hisParting } from '../systems/tallManSays';
 import { writePaling } from './bookPage';
 import { button, createScreen, el, type Page, type Screen } from './menuKit';
 import { keyLayout } from '../core/bindings';
@@ -332,6 +333,8 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       draw();
     };
     taken = (row) => {
+      const parting = row.kind === 'leave' ? hisParting(g, npc) : [];
+      if (parting.length) return void ((over = true), tell(parting)); // (the tall man, to whoever goes without an answer the first time)
       if (row.kind === 'trade' || row.kind === 'leave') return finish(row.kind === 'trade' || trades() < 0); // (where they have asked something no line asks for the wares: whoever will not say goes on to them)
       const first = !answeredEver(g);
       const got = answer(g, npc, row);

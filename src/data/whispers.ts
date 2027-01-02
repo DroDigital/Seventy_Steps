@@ -84,7 +84,6 @@ export const MOMENTS = {
   arm_steadied: { reads: 'event', is: 'The first blow of a fight did not stagger him, as it would have, and that fight is over.' },
   by_a_lamp: { reads: 'ground', is: 'He has stood in the light of a lamp, and of no fire, for fifteen seconds, and his mind is not whole.' },
   // --- whom he has in his care (data/careFolk/)
-  led_behind: { reads: 'people', is: 'Somebody whom he leads by his own light, between the first lamp and the second, has fallen four metres behind, and nothing is the matter with him.' },
   after_loss: { reads: 'event', is: 'Somebody in his care has been lost: whoever came for them is gone, nothing hunts him, and he has stood or walked in quiet for half a minute.' },
   wound_closes: { reads: 'event', is: 'His wounds have just closed by themselves, as far as they do.' },
 } as const satisfies Readonly<Record<string, MomentDef>>;
@@ -159,7 +158,6 @@ const FAR: readonly Whisper[] = __DEMO__ ? [] : [
   // --- I
   { id: 'the_smell', stage: 1, say: 'I have stopped noticing the smell.', band: 'low', when: 'in_land', of: 'innsmouth' },
   { id: 'the_peaks', stage: 1, say: 'I could whistle that.', band: 'low', when: 'at_place', of: 'mountains_piping_peaks' },
-  { id: 'is_slow', stage: 1, say: 'He is slow.', band: 'low', when: 'led_behind', ever: true }, // (a man of sixty in the dark: docs/IN_YOUR_CARE.md 4.2)
 
   // --- II
   { id: 'no_use', stage: 2, say: 'He cannot spend it now.', band: 'low', when: 'at_place', of: 'dunwich_old_plot', cond: { untold: keepKey('oldGold') } },

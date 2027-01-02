@@ -11,6 +11,7 @@
 
 import { t } from '../core/i18n';
 import { asksOf } from '../data/asks';
+import { refused } from '../data/asks/tallManSteps';
 import type { HandedPage, Inquiry, Question, Reply } from '../data/asks/types';
 import { careOf } from '../data/careFolk';
 import type { CareId } from '../data/careFolk/types';
@@ -34,6 +35,7 @@ import { answered, asked, isDone, laid, settled } from './quests';
 import { carterSays, needs, takeRoad, withheld } from './roads';
 import { setSanity } from './sanity';
 import { stepDue } from './steps';
+import { hisAnswer, stepAnswered, stepJustAnswered } from './tallManSays';
 
 /** One line of the list. `held`: it is taken by holding (an answer, or a thing given out of the hand: both are remembered); the rest by a tap. */
 export interface Row {
@@ -106,6 +108,14 @@ export const repliesOf = (g: Game, who: string, q: Question): Reply[] => q.repli
 /** Whom a question would bring into the investigator's care, if it is such a one: it stands open beside everything else, for as long as one likes, and is no matter that has to be settled first. */
 export const caresFor = (q: Question | null): CareId | undefined => q?.replies.find((r) => r.cares)?.cares;
 
+/**
+ * A step that was refused and of which the investigator has spoken himself (`Inquiry.reopens`): the question that asks for it stands again for as long as that talk lasts, and for that only. What was
+ * refused stays refused until it is taken: whoever goes without an answer is not asked by him the next time.
+ */
+const reopened = new WeakMap<Game, string>();
+/** A talk begins: what was opened again in the last one is shut. */
+export const talkBegins = (g: Game): void => void reopened.delete(g);
+
 /** The step of the path a question asks for, if it asks one. */
 const stepAsked = (q: Question): Reply['step'] => q.replies.find((r) => r.step)?.step;
 
@@ -120,8 +130,9 @@ export function openQuestions(g: Game, who: string): readonly Question[] {
     return settledBy(q) && sameMeeting(g, who); // (whatever else was answered: it is asked again the next time)
   };
   const settledBy = (q: Question): boolean => !q.anew && q.replies.some((r) => told.has(replyKey(who, q.id, r.id)) && (!r.step || signed(g, r.step))); // (a step undone since then can be asked for again)
-  const due = (q: Question): boolean => !stepAsked(q) || stepAsked(q) === stepDue(g);
-  return asksOf(who)?.questions.filter((q) => stands(g, q, who) && due(q) && !done(q) && repliesOf(g, who, q).some((r) => !r.asking)) ?? []; // (to ask something back is no answer)
+  const again = reopened.get(g);
+  const due = (q: Question): boolean => !stepAsked(q) || (stepAsked(q) === stepDue(g) && !stepJustAnswered(g)); // (never two at one meeting)
+  return asksOf(who)?.questions.filter((q) => (q.id === again || stands(g, q, who)) && due(q) && !done(q) && repliesOf(g, who, q).some((r) => !r.asking)) ?? []; // (to ask something back is no answer)
 }
 
 /** The first of them: one matter at a time. */
@@ -155,8 +166,11 @@ function holdOf(r: Reply, his: Reply | undefined, stage: number): number {
 /** Whether an inquiry is about somebody it sends one to, who was lost since or given up, and was not written for that: nobody is sent after them, or asked for the way to them, any more. */
 const sendsToGone = (g: Game, who: string, q: Inquiry): boolean => leadsOf(who).some((p) => isGone(g, p.id) && !ofTheGone(q, p.id) && p.leads.some((l) => l.by === who && l.asks.includes(q)));
 
+/** Whether the step a question asks for is the one that is due. */
+const stepOpen = (g: Game, who: string, id: string): boolean => asksOf(who)!.questions.some((q) => q.id === id && stepAsked(q) === stepDue(g));
+
 /** Whether an inquiry can be put now. One that takes a deed back stands while the deed does, and is gone with it; and nobody tells what they know of a key to one who has wronged them. */
-const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q, who) && !sendsToGone(g, who, q) && !withheld(g, who, q) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
+const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q, who) && !sendsToGone(g, who, q) && !withheld(g, who, q) && !(q.reopens && (stepJustAnswered(g) || !stepOpen(g, who, q.reopens))) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
 
 /** The rows by which `who` sends one to somebody at a place, or can be asked the way there again, for as long as that is not over. */
 const sending = (g: Game, who: string): ReadonlySet<Inquiry> => new Set(leadsOf(who).filter((p) => !isDone(g, p.quest)).flatMap((p) => p.leads.filter((l) => l.by === who).flatMap((l) => l.asks)));
@@ -245,6 +259,7 @@ export function answer(g: Game, who: string, row: Row): Answer {
     if (!q) return { lines: [] };
     const eased = keepGood(g, askedKey(who, q.id), true) > 0;
     if (q.book) goBy(g, q.book);
+    if (q.reopens) reopened.set(g, q.reopens);
     if (q.keeps) told.add(q.keeps);
     if (q.page) told.add(handedKey(who, q.page.title));
     if (q.marks) told.add(markedKey(q.marks));
@@ -277,7 +292,12 @@ export function answer(g: Game, who: string, row: Row): Answer {
   if (r.yields) giveUp(g, r.yields);
   else if (r.deed) deed(g, r.deed); // (somebody given up is a deed of its own: careLedger.ts)
   if (r.turn) turn(g, r.turn);
-  if (r.step) takeStep(g, r.step);
+  if (r.step) {
+    takeStep(g, r.step);
+    told.delete(refused(r.step)); // (and undone, it can be asked for once more)
+  }
+  if (stepAsked(question)) stepAnswered(g);
+  talkBegins(g);
   if (r.book) goBy(g, r.book);
   if (r.stood || r.token) standBy(g, who);
   if (r.token) told.add(tokenKey(who));
@@ -288,7 +308,7 @@ export function answer(g: Game, who: string, row: Row): Answer {
   if (r.leads) takeRoad(g, r.leads);
   answered(g, who);
   wordWith(g, who);
-  const then = linesOf(g, who, 'reply', r);
+  const then = [...linesOf(g, who, 'reply', r), ...hisAnswer(g, who, question.id, r.id)];
   g.events.emit('Answered', { who, id: `${question.id}.${r.id}`, kind: 'reply', ...(r.deed && { deed: r.deed }) });
   if (r.opens) { // (the Guide: systems/guide.ts)
     const heard = showTurnings(g);
