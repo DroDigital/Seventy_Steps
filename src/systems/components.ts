@@ -216,6 +216,7 @@ export interface Loot {
   born: number; // the frame it leaves it...
   land: number; // ...and the frame it first touches the ground
   warned?: number; // the frame it last said there is no room for it
+  fetched?: true; // what is in the investigator's sleeve has hold of it: it is taken from where it lies (limbs.ts)
   place?: string; // it was never a foe's: it has lain at a place since before (data/pois.ts `vessel`), under this name among the things taken, and waits there until it is
 }
 
@@ -327,6 +328,7 @@ export interface LanternState {
   oil: LanternOilId | null; // what burns in it (null: plain lamp oil, which does not run out)
   left: number; // steps of it left
   hooded: boolean; // the hood is drawn down over the flame: it gives no light, and burns nothing
+  covered?: boolean; // ...or something else is over it for a second, and not by his doing (limbs.ts; not in a save)
   flasks: Record<LanternOilId, number>; // carried
   next: LanternOilId | null; // the one that is to be poured (null: none, and the hand works the hood)
   pouring: LanternOilId | null; // the one his hand is at: settled as the move begins, for the choice may go on to another meanwhile

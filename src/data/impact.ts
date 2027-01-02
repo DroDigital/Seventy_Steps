@@ -16,7 +16,7 @@ export const PUSH: Readonly<Record<WeaponPush, readonly [light: number, heavy: n
   cutlass: [15, 26],
   rapier: [7, 14],
   revolver: [4, 4],
-  limb: [34, 54], // what has come out of his sleeve (docs/OUTSIDENESS.md 7.3): as thick as a wrist and three metres of it, and no weapon of his: nothing he can lift strikes so heavily
+  limb: [6, 6], // what is in his sleeve, when it strikes of itself (docs/OUTSIDENESS.md 7.3): a slap, and a wet one; it is no weapon
 };
 
 /** What a foe's own blow gives, by the metres it is broad (its capsule's radius): what lands on the investigator, and what breaks a cask. */
@@ -50,7 +50,7 @@ export const SEVERS: Readonly<Record<WeaponPush, readonly [light: number, heavy:
   cane: [0.055, 0.09],
   razor: [0.02, 0.03],
   revolver: [0, 0],
-  limb: [0.12, 0.2], // (it cuts nothing: it takes hold and wrenches, and what comes off comes off torn)
+  limb: [0, 0],
 };
 /** How much harder than flesh each matter is to go through: a limb of it counts for so many times its breadth. */
 export const TOUGH: Readonly<Record<Matter, number>> = { flesh: 1, hide: 1.15, wet: 0.95, bone: 1.2, chitin: 1.1, dry: 0.75, slime: 0.5 };

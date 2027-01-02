@@ -3,6 +3,7 @@
 import type { Entity } from '../core/ecs';
 import type { BreakState } from './breakables';
 import type { Explored } from './exploration';
+import type { Stirring } from './limbs';
 import type { Tally } from './tally';
 import type { Weather } from './weather';
 
@@ -39,5 +40,6 @@ export interface Overworld {
   weather: Weather; // what the sky is doing and how much (weather.ts; round 26; not kept in a save: a load opens on clear skies)
   hurried?: number; // seconds a vigil's place has hurried the night on (vigilCall.ts; round 65; not kept in a save, like the weather)
   breaks: BreakState; // what has been broken in this journey, and what is started (breakables.ts; 2026-12-28)
+  stirring?: Stirring; // when what is in his sleeve stirs again, from the Oath on (limbs.ts; 2027-01-02)
   told: Set<string>; // what has been told or shown once, and is not again: a rumour of a horror's fall, a wandering sight, a hint of what a second journey changes (round 26)
 }

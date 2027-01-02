@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import type { Figure } from './figures';
+import type { Noticed } from './limbStirs';
 import type { Footing } from './playerFooting';
 import { BALL, BOOT, copyLeg, newBody, type LegPose } from './playerRig';
 
@@ -24,6 +25,7 @@ export const STOOP = {
   stretch: 0.012, // metres the late boot may be beyond his leg: his heel comes up for that much
   sink: 0.03, // radians he goes down on that side as he puts his weight on it
   ease: 3.5, // 1/s
+  pull: [0.16, 0.05, 0.07], // radians his ribs are drawn round, forward and down after a limb that goes out of his sleeve
   moving: 0.55, // how much of the bend a blow leaves him: his arms are where the blow has them, his ribs lean
 } as const;
 
@@ -40,6 +42,7 @@ export interface Bearings {
   phase: number; // his stride's, radians: the left heel strikes at pi
   time: number;
   dt: number;
+  noticed?: Noticed; // one of them stirs of itself: his shoulder is drawn after it, and then he looks
 }
 
 interface Seen { t: number; leg: LegPose; at: THREE.Vector3; way: THREE.Quaternion; knee: THREE.Vector3 }
@@ -198,6 +201,20 @@ export function stoop(f: Figure, footing: Footing | undefined, s: Stoop, b: Bear
       toward(f.elbowL, k * 0.75, -0.95, 0, 0);
       toward(f.handL, k * 0.7, 0.1, 0.5, 0);
     }
+  }
+  const heed = b.noticed;
+  if (heed && heed.pull > 0.002) { // his left shoulder goes after it, whatever he is at; his hands are where his ribs are, as always
+    const k = heed.pull * (free ? 1 : STOOP.moving);
+    const [round, on, down] = STOOP.pull;
+    const ribs = f.chest ?? f.torso;
+    ribs.rotateY(round * k * Math.max(-1, Math.min(1, -Math.cos(heed.way) * 0.6 + Math.max(0, heed.way) * 0.5)));
+    ribs.rotateX(on * k * Math.cos(heed.way));
+    ribs.rotateZ(-down * k);
+  }
+  if (heed && heed.look > 0.002) { // (his head alone: he may be running)
+    const k = heed.look * (free ? 1 : 0.5);
+    f.head.rotateY(heed.turn * k);
+    f.head.rotateX(heed.nod * k);
   }
   if (b.shut > 0 && free && b.bare) { // his hand goes to his breast, and holds the coat to
     const k = smooth(b.shut);

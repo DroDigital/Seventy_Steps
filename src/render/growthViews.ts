@@ -15,8 +15,7 @@ import { outsideStage } from '../systems/outsideness';
 import { raycast, type Collider } from '../world/colliders';
 import { HEARD_LIGHTS } from './audio/heardLights';
 import type { Figure } from './figures';
-import { createLimbLead } from './growthBlows';
-import { createGrowthShadows, type GrowthShadows } from './growthShadows';
+import { createLimbStirs } from './limbStirs';
 import { COMING, growthNow, stepGrowth } from './growthComing';
 import { hangLantern, HELD, reachLantern } from './growthLantern';
 import { foldAt, keepBeat, lengthFor, mindsLight, WALL, YOUNG, type Beat } from './growthPlace';
@@ -80,9 +79,9 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
   let held = 0; // 0 to 1 the limb goes to the lantern, 1 to 2 it brings it up
   let [talk, talks, shut] = [null as number | null, 0, 0];
   let doing = false;
+  let shy = 0;
   const back = new Float32Array(8);
-  const blows = createLimbLead(g);
-  let shadows: GrowthShadows | null = null;
+  const stirs = createLimbStirs(g);
 
   const wanted = (): boolean => outsideStage(g) >= 2 || growthNow(g).limbs.some((l) => l.out > 0);
 
@@ -161,6 +160,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
     }
     const want = doing && talk !== null && !g.cutscene ? 1 : 0;
     shut = Math.min(1, Math.max(0, shut + (want ? now.dt / DONE_UP.in : -now.dt / DONE_UP.out)));
+    shy = stirs.hides(); // (...and now and then it is they that do it, of themselves: systems/limbs.ts)
   }
 
   /** The lantern in the limb that has it; or on its hook, as it hung. */
@@ -174,7 +174,8 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
   return {
     bend(f, footing, now) {
       const n = growthNow(g);
-      if (!growth || (n.bent <= 0 && n.open <= 0 && n.first < 0 && shut <= 0)) return;
+      const { noticed } = stirs;
+      if (!growth || (n.bent <= 0 && n.open <= 0 && n.first < 0 && shut <= 0 && noticed.pull < 0.002 && noticed.look < 0.002)) return;
       let s = stoops.get(f);
       if (!s) stoops.set(f, (s = newStoop()));
       const afoot = !g.player.mount.active && !g.player.falling;
@@ -182,7 +183,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
       const u = n.first < 0 ? 0 : n.first - COMING.withdrawn;
       stoop(f, footing, s, {
         bent: n.bent * (g.player.falling ? 0 : 1), open: n.open, look: u > 0 ? smooth(u / 0.7) * smooth((COMING.look - u) / 0.8) : 0, shut, loose, afoot,
-        bare: !f.held?.props.length && !f.held?.idle?.L, speed: now.speed, phase: GAIT.phase, time: now.time, dt: now.dt,
+        bare: !f.held?.props.length && !f.held?.idle?.L, speed: now.speed, phase: GAIT.phase, time: now.time, dt: now.dt, noticed,
       });
     },
     follow(f, now) {
@@ -194,7 +195,6 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
         void createGrowth(scene).then((made) => {
           growth = made;
           if (made) onThem.set(g, made);
-          if (made && !__DEMO__) shadows = createGrowthShadows(scene, g);
         });
       }
       if (!growth) return;
@@ -219,7 +219,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
       state.stone = STONE.body;
       keepBeat(beat, GAIT.phase, GAIT.hz, now.move ? 0 : now.speed, n.open > 0.5, dt);
       [state.beat, state.time] = [beat.much, beat.time];
-      const fold = Math.max(foldAt(wall ? far : 9), DONE_UP.fold * shut);
+      const fold = Math.max(foldAt(wall ? far : 9), DONE_UP.fold * Math.max(shut, shy));
       n.limbs.forEach((l, i) => {
         const show = shows[i];
         [show.on, show.ahead, show.out, show.fell] = [l.flesh, !l.flesh && l.out > 0, l.out, l.fell];
@@ -231,19 +231,17 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
       });
       carry(f, now, n.open > 0.6 && n.limbs[HELD.limb].flesh && n.limbs[HELD.limb].out > 0.98 && n.limbs[HELD.limb].fell < 0);
       if (held > 0) shows[HELD.limb].long = Math.max(shows[HELD.limb].long, 0.8);
-      const open = Math.max(0, n.open * (1 - DONE_UP.closed * smooth(shut)));
+      const open = Math.max(0, n.open * (1 - DONE_UP.closed * smooth(Math.max(shut, shy))));
       if (open > 0 || coat) {
         if (coat?.of !== f && f.skin) coat = { of: f, open: createOpenCoat(f.skin) };
         coat?.open.set(Math.round(open * 100) / 100);
       }
-      blows.lead(f, growth, state.floor, held > 0, dt);
+      stirs.lead(f, growth, state.floor, dt);
       growth.follow(f, state, dt);
       hangLantern(f, growth, held);
-      shadows?.follow(dt, state.stone);
     },
     end() {
       if (!drawn) growth?.hide();
-      if (!drawn) shadows?.hide();
       drawn = false;
     },
     meshes: () => growth?.meshes ?? [],

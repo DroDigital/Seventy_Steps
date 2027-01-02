@@ -20,6 +20,9 @@ const [WARNED, EMPTY, OPEN] = [replyKey(ID, QUESTION, 'a_warning'), replyKey(ID,
 /** He has been told that nobody is behind him, and has set his foot down: once. */
 const HANDED = heardKey(ID, 'foot_down');
 
+/** Randolph Carter speaks of one of them at a time: of his friend by the clock first, then of this one. */
+const FRIEND = at('letters_that_hang', 'done');
+
 const TALE: QuestDef = {
   title: 'Just in Time',
   stages: [
@@ -82,8 +85,9 @@ export const EDMUND: PlacePerson = {
         {
           id: 'whose_key',
           say: 'Who had the key before you?',
+          first: true,
           slain: 'umr_at_tawil',
-          when: [at(QUEST, 'unstarted')],
+          when: [FRIEND, at(QUEST, 'unstarted')],
           starts: QUEST,
           marks: FACET,
           then: [
@@ -94,14 +98,14 @@ export const EDMUND: PlacePerson = {
         {
           id: 'whose_key_go',
           say: 'How shall I know him?',
-          when: [at(QUEST, 0)],
+          when: [FRIEND, at(QUEST, 0)],
           marks: FACET,
           then: ["[wryly] You'll think that it's me. [pause] Walk round him, and it will be."],
         },
         ...([1, 2] as const).map((stage) => ({
           id: `whose_key_met_${stage}`,
           say: 'I have found him. He has one foot off the ground.',
-          when: [at(QUEST, stage)],
+          when: [FRIEND, at(QUEST, stage)],
           then: ["[dryly] That's the family all over."],
         })),
       ],
@@ -132,9 +136,9 @@ export const EDMUND: PlacePerson = {
         seen("His foot comes down. It makes no more noise than anybody else's. Then he takes a box out from under his coat, a foot square, with faces on the lid."),
       ],
     },
-    { when: [at(QUEST, 1)], lines: ["[low, quickly] The nave first, and then the ring. [pause] Are they riding? No. Don't tell me. Look first."] },
+    { when: [at(QUEST, 1)], lines: ["[quickly] The nave first, and then the ring. [pause] Are they riding? No. Don't tell me. Look first."] },
     ...asks(QUEST, [
-      "[low, quickly] Stand there. Not there. THERE, before me. [pause] If you walk round me I'm somebody else, and he has no conversation.",
+      "[quickly] Stand there. Not there. THERE, before me. [pause] If you walk round me I'm somebody else, and he has no conversation.",
       "[breathless] Edmund Carter, of Salem. They were to hang me. I had an hour's start, and I've not stopped since to see whether I have it yet.",
       seen('He is in the middle of a step. One foot is off the ground, and does not come down.'),
       "[low] They're behind me. I dare not turn my head. [pause] Would you look?",

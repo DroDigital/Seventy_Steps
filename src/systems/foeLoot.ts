@@ -272,6 +272,8 @@ export function foeLootSystem(g: Game): void {
       const p = transform.get(id)!.pos;
       return distXZ(p, tr.pos) <= LOOT.reach && Math.abs(p.y - tr.pos.y) < 2.5;
     });
+    if (l.fetched && !near.length) near.push(host(g).id); // (by a hand that is not his)
+    delete l.fetched;
     if (!near.length) continue;
     const by = near.find((id) => takes(g, l.id, id)) ?? near[0]; // (with both of them over it, whoever has room: it is refused only when neither has)
     const hand = purseOf(g, l.id, by);

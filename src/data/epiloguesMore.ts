@@ -285,4 +285,12 @@ export const MORE_FATES: Readonly<Record<string, Fate>> = {
       [replyKey('zebulon', 'sing_it_back', 'telephone'), 'Old Zebulon Whateley woke up hungry, and without his pipe. Now and then he hums the first half of something, and stops, and waits.'],
     ],
   },
+  edmund: {
+    done: 'In the hills behind Arkham, a little way above the old Carter place, somebody has walked up and down in the night. He did not seem to be in any hurry.',
+    undone: 'In the first glass of the Pale Lattice there is a man with one foot off the ground. He is listening for somebody behind him.',
+    wronged: 'The attic of the Carters smells of spices, and nobody can say of which. Whatever is laid away there is found with its lid off.',
+    by: [
+      [replyKey('edmund', 'in_the_box', 'a_warning'), "There was a slip of paper in the box with Randolph Carter's key. He has it in his pocket-book now, and has begun to take it seriously."],
+    ],
+  },
 };

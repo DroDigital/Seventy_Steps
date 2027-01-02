@@ -1,6 +1,6 @@
 # Edmund Carter
 
-`edmund` · The Pale Lattice, The First Facet (`lattice_first_facet`) · sent by Randolph Carter (`carter`), once the Guide has stood aside · quest `just_in_time`, "Just in Time" · data: `src/data/placePeople/edmund.ts`
+`edmund` · The Pale Lattice, The First Facet (`lattice_first_facet`) · sent by Randolph Carter (`carter`), once the Guide has stood aside and his friend by the clock has been seen to (`letters_that_hang`) · quest `just_in_time`, "Just in Time" · data: `src/data/placePeople/edmund.ts`
 
 ## 1. Who he is
 

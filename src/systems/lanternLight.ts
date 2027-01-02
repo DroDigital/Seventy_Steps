@@ -21,7 +21,7 @@ type Lit = Pick<Game, 'player' | 'coop' | 'mind'>;
 export const lanternOf = (g: Pick<Game, 'player' | 'coop'>): LanternState => (g.coop?.host ?? g.player).lantern;
 
 /** Whether it burns: not under its hood, nor for an Unmoored mind, which puts it out (round 58, render/lanternLife.ts). */
-export const lanternLit = (g: Lit): boolean => !lanternOf(g).hooded && g.mind.band !== 'unmoored';
+export const lanternLit = (g: Lit): boolean => !lanternOf(g).hooded && !lanternOf(g).covered && g.mind.band !== 'unmoored';
 
 /** The oil whose light falls now: none while plain oil burns, or none does. */
 export function burning(g: Lit): LanternOilDef | null {

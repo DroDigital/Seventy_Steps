@@ -37,8 +37,8 @@ export const CUTAWAY: Readonly<Record<Matter, Cutaway>> = {
   slime: { back: 0, rind: 0.1, bulge: 0.002, lumps: 0.004, dome: 0.22, bone: false, proud: 0, strings: 4, skin: [0.13, 0.13, 0.13], fat: [0.17, 0.16, 0.16], seam: [0.22, 0.2, 0.19], meat: [0.1, 0.095, 0.095], pale: [0.2, 0.18, 0.17], hard: [0.2, 0.18, 0.17], marrow: [0.07, 0.065, 0.06], gloss: [0.7, 46, 0] },
 };
 
-/** How clean each weapon leaves the edge: 0 a razor's, 1 torn and splintered; and over 1 what was never cut at all, but pulled apart. */
-export const RAGGED: Readonly<Record<WeaponPush, number>> = { razor: 0.1, rapier: 0.25, cane: 0.3, cutlass: 0.35, axe: 1, revolver: 1, limb: 1.7 };
+/** How clean each weapon leaves the edge: 0 a razor's, 1 torn and splintered. */
+export const RAGGED: Readonly<Record<WeaponPush, number>> = { razor: 0.1, rapier: 0.25, cane: 0.3, cutlass: 0.35, axe: 1, revolver: 1, limb: 1 };
 
 export const STUMP = {
   span: 0.045, // metres: the half-breadth of the limb those lengths are told for...

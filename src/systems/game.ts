@@ -176,7 +176,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerPeace(g);
   if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
   registerCare(g); // whoever is in the investigator's care, after his rising and on a journey (care.ts)
-  registerLimbs(g); // 2027-01-02: a heavy blow of the investigator's wakes what is in his sleeve
+  registerLimbs(g); // 2027-01-02: who has fallen near him, for what is in his sleeve
   registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
   return g;
 }
@@ -327,7 +327,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   gateStepSystem(g);
   demoSystem(g); // the demo's realms kept (round 56)
   meleeSystem(g);
-  limbSystem(g); // 2027-01-02: what the limbs on the investigator do, once his own blow has landed (docs/OUTSIDENESS.md 7.3)
+  limbSystem(g); // 2027-01-02: what the limbs on the investigator do of themselves, every few minutes (docs/OUTSIDENESS.md 7.3)
   shotSystem(g);
   specialSystem(g);
   strikeSystem(g);

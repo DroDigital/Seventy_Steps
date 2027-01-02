@@ -11,7 +11,6 @@
 
 import type { Entity } from '../core/ecs';
 import { segSegDist2, wrapAngle, yawOf, type V3 } from '../core/geom';
-import type { LimbKind } from '../data/limbBlows';
 import type { HitDef } from '../data/moves';
 import { STANCE } from '../data/bossStance';
 import { BOSS, COMBAT, IMPACT, KEEN, STAMINA } from '../data/tuning';
@@ -52,7 +51,7 @@ export interface Blow {
   critical?: boolean; // a precise heavy attack into an unguarded back earns the riposte bonus
   keen?: boolean; // a critical strike, by chance: its weight is in `damage` and `poise` already (keen.ts)
   silver?: boolean; // a silver round in what silver hurts: its weight is in them too (revolver.ts)
-  limb?: LimbKind; // struck by a limb on the investigator (limbs.ts): heavy, and never a critical strike, which is the weapon's alone (2027-01-02)
+  limb?: true; // struck by a limb on the investigator, of its own accord (limbs.ts; 2027-01-02): it hurts a little, and that is all it does: never a critical strike, nothing off a stance, nothing a horror would answer
   ranged?: boolean; // a shot: it never ripostes, the opening a parry or a shot makes is the hand's to take (round 60)
   thrown?: boolean; // a flask, what goes up of it, a bolt: nor does it (2026-12-26)
   credit?: Entity; // who is owed for a kill when the blow itself comes from no combatant (a dungeon trap)
@@ -108,7 +107,7 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
     startMove(d.actor, 'parried');
     return { outcome: 'interrupted', damage };
   }
-  if (blow.limb && d.actor.move === 'parried') return { outcome: 'hit', damage }; // (what stands open is the weapon's to close: limbs.ts)
+  if (blow.limb) return { outcome: 'hit', damage };
   if (!blow.light) d.poise.calm = 0; // (the lantern's light burns, but bears down on nobody: under it a stance is whole again as soon as without)
   if ((d.poise.grace ?? 0) > 0) return { outcome: 'hit', damage }; // just staggered: it hurts, but it does not hold them down
   if (d.stance) {
@@ -191,7 +190,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const frontal = isFrontal(tt.pos, tt.yaw, from ?? transform.get(attacker)?.pos ?? tt.pos);
   const h = health.get(target)!;
   const fight = g.ecs.c.fight.get(target);
-  const heavy = !!blow.limb || (!blow.ranged && !!aa?.move?.startsWith('heavy'));
+  const heavy = !blow.ranged && !!aa?.move?.startsWith('heavy');
   const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }) };
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
@@ -203,7 +202,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   if (fight && g.frame - (fight.interruptedAt ?? -Infinity) < BOSS.rearm) felt.interrupts = false; // a horror's wind-up broken is not broken again at once
   const { outcome, damage } = resolveHit(defender, felt, frontal);
   if (outcome === 'interrupted' && fight) fight.interruptedAt = g.frame;
-  if (fight && isPilot(g, attacker) && !blow.ranged && !blow.lingering && (outcome === 'hit' || outcome === 'guardBreak')) countBlow(g, target);
+  if (fight && isPilot(g, attacker) && !blow.ranged && !blow.lingering && !blow.limb && (outcome === 'hit' || outcome === 'guardBreak')) countBlow(g, target);
   if (outcome === 'parried' && aa) startMove(aa, 'parried');
   if (outcome !== 'dodged' && blow.hitstop > 0) {
     const stop = blow.hitstop + (isPilot(g, attacker) && (outcome === 'kill' || outcome === 'riposte') ? IMPACT.finisher : 0) + (blow.keen && damage > 0 ? KEEN.hitstop : 0); // the moment a finishing blow lands hangs (round 20), and a critical strike
@@ -211,7 +210,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     ta.hitstop = stop;
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
-  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.light && { light: true }), ...(blow.move && { move: blow.move }), ...(blow.limb && { limb: blow.limb }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
+  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.light && { light: true }), ...(blow.move && { move: blow.move }), ...(blow.limb && { limb: true as const }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   return outcome;
 }
