@@ -36,6 +36,7 @@ interface Struggle {
   lift: number; // how high he hangs, and was hanging when he was let go
   time: number; // when it was last drawn, seconds
   out: string | null; // the move it ended in
+  frame: number; // ...and how far he is into it
 }
 
 const struggles = new WeakMap<Figure, Struggle>();
@@ -44,7 +45,7 @@ const struggles = new WeakMap<Figure, Struggle>();
 function brought(f: Figure, h: HeldPose, time: number): Struggle {
   let s = struggles.get(f);
   if (!s || h.t < s.t - 2) { // (by a part of a frame it may go back: a blow's stop holds the frame it is on)
-    s = { style: h.style, before: null, t: h.t, phase: h.t, wrench: 0, lift: h.lift, time, out: null };
+    s = { style: h.style, before: null, t: h.t, phase: h.t, wrench: 0, lift: h.lift, time, out: null, frame: 0 };
     struggles.set(f, s);
   }
   const dt = Math.max(0, h.t - s.t);
@@ -225,16 +226,16 @@ export function struggle(f: Figure, h: HeldPose, time: number, stood: (out: Body
 
 // ---- let go -------------------------------------------------------------------------------------------------------------------------------------------
 
-/** What he was in when it let him go, for as long as the move that follows is drawn without a break; nothing if he was in no grip. */
-function letGo(f: Figure, move: string, time: number): Struggle | undefined {
+/** What he was in when it let him go, for as long as the one move that follows goes on; nothing if he was in no grip. (A picture that stood still for a while in the midst of it changes nothing: he does not get up from where he lies dead.) */
+function letGo(f: Figure, move: string, t: number, time: number): Struggle | undefined {
   const s = struggles.get(f);
   if (!s) return undefined;
-  s.out ??= move;
-  if (s.out !== move || (!OUT.has(move) && move !== 'death') || time < s.time || time - s.time > HELD.stale) {
+  const follows = s.out === null ? (OUT.has(move) || move === 'death') && time >= s.time && time - s.time <= HELD.stale : s.out === move && t >= s.frame - 2;
+  if (!follows) {
     struggles.delete(f);
     return undefined;
   }
-  s.time = time;
+  Object.assign(s, { out: move, frame: t });
   return s;
 }
 
@@ -263,7 +264,7 @@ export function outAt(f: Figure, move: string | null, t: number, frames: number)
  * pose by its clip, written over. Returns whether he came out of a grip.
  */
 export function letDown(f: Figure, weapon: string, move: string, t: number, time: number, out: BodyPose): boolean {
-  const s = letGo(f, move, time);
+  const s = letGo(f, move, t, time);
   if (!s) return false;
   if (move === 'death') dies(s, weapon, t, out);
   else {

@@ -37,6 +37,7 @@ function game(weapon: WeaponId = 'cane') {
     tr.pos.z += move && (WAYS_OUT as readonly string[]).includes(move) && motion ? -stepAt(motion, frame) : speed / SIM.hz; // (as the simulation takes him: a way out goes backward)
     views.update(0, (time += 1 / SIM.hz));
   };
+  step.skip = (): void => void (time += 1 / SIM.hz); // time goes by with nothing drawn
   step(null);
   return { f: new Map(views.figures()).get(player)!, step, a, tr };
 }
@@ -279,6 +280,8 @@ describe('the investigator held (render/playerHeld.ts, tools/player/clips/held.p
         heights.push(f.body.position.y);
         expect(Math.min(...soles(f)), `${name} @${frame}: his boots`).toBeGreaterThan(-0.045);
       }
+      const down = heights.slice(Math.ceil(Math.sqrt((2 * lift) / HELD.fall.gravity) * SIM.hz) + 1);
+      if (lift) down.forEach((y, i) => i && expect(y - down[i - 1], `${name}: he does not get up again`).toBeLessThan(0.02));
       const lands = Math.sqrt((2 * lift) / HELD.fall.gravity) * SIM.hz;
       for (let i = 1; i < heights.length; i++) expect(heights[i - 1] - heights[i], `${name} @${i}: falls`).toBeLessThan((HELD.fall.gravity * Math.min(i, lands)) / SIM.hz ** 2 + 0.05);
       expect(heights[Math.floor(lands * 0.5)], `${name}: half-way down in time he is three quarters up`).toBeGreaterThan(lift * 0.7);
@@ -300,6 +303,18 @@ describe('the investigator held (render/playerHeld.ts, tools/player/clips/held.p
       expect(Math.min(...soles(f)), `@${frame}: his boots`).toBeGreaterThan(-0.03);
     }
     expect(at(f.head).y).toBeLessThan(0.3);
+  });
+
+  it('stays down though the picture stood still for a second while he was dying', () => {
+    const { f, step } = game('cane');
+    for (let t = 0; t < 60; t++) step('held', t, heldAt('pinned', t));
+    for (let frame = 0; frame < 50; frame++) step('death', frame);
+    for (let i = 0; i < 60; i++) step.skip();
+    for (let frame = 110; frame < 140; frame++) {
+      step('death', frame);
+      f.root.updateMatrixWorld(true);
+      expect(at(f.head).y, `@${frame}`).toBeLessThan(0.3);
+    }
   });
 
   it('dies his own death on his feet a moment after he has torn free', () => {

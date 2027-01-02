@@ -162,7 +162,7 @@ if (mode === 'clip') for (const name of args[2].split(',')) { // one or several 
         window.fxlab.skip(0.26);
         place();
       }, { f, move, stage, held });
-      await look(VIEWS[v], 4.4, 0.92, 30, 0, true);
+      await look(VIEWS[v], 4.4, 0.92 + (held?.lift ?? 0), 30, 0, true); // (as high as he is held)
       await shot(`${name}_${weapon}_${v}_${String(f).padStart(3, '0')}`);
     }
   }

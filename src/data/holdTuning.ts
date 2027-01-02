@@ -11,9 +11,9 @@ export const HELD = {
   lift: { legs: [0.02, 0.15] as const, clear: 0.05 },
   /** Let go up there: how fast he falls (m/s², as heavy as all else falls in the game), the frame of `dropped` on which his boots are down (`FALL` in tools/player/clips/held.py), the fewest and the most frames he is in the air for it, and the frames by which he is down who is thrown or tears himself out. */
   fall: { gravity: 24.4, lands: 18, frames: [8, 40] as const, thrown: 22, down: 12 },
-  /** Dead in it: from how high he falls to his death, the frame of `death` he is in when his boots strike (his knees are going), over how many frames he crumples into it, and over how many his struggle runs down who is on his back. */
-  dies: { least: 0.2, from: 30, crumples: 9, limp: 16 },
-  stale: 0.3, // seconds without him drawn after which nothing is left of the grip
+  /** Dead in it: from how high he falls to his death, the frame of `death` he is in when his boots strike (his knees have gone), over how many frames he crumples into it, and over how many his struggle runs down who is on his back. */
+  dies: { least: 0.2, from: 43, crumples: 9, limp: 16 },
+  stale: 0.3, // seconds without him drawn, between the grip and what follows it, after which nothing is left of it
   caught: 9, // frames for which his boots are brought where he struggles, as at the start of any move (poseBlend.ts), before they are kept where they stand
   change: 10, // frames from one grip into another
   felled: { frames: 13, back: 0.1, late: 1.1 }, // thrown down to be pinned: how long, how far back off his heels he goes on the way, and how quick the ground's jolt is
