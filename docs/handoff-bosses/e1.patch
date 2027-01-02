@@ -214,7 +214,7 @@ index 74f3d3f5a..0139866f9 100644
  - a blow given a new `by`: the parts it names are open to whom it is about to strike.
  - a horror added: `node tools/solid.mjs <id>` measures it, and `tests/bossSolid.test.ts` and `tests/bossSolidPose.test.ts` take it up by themselves.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index ef1d8c303..91edd3f03 100644
+index ef1d8c303..8468b5fc9 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -886,7 +886,7 @@ New work adds its line here, not to CLAUDE.md.
@@ -233,7 +233,7 @@ index ef1d8c303..91edd3f03 100644
 -  `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.
 +  `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `tests/bossSolidFair.test.ts` (nobody is shut in, driven about or carried off by it, nor does a companion hold it off: 2027-01-02),
 +  `tests/fightRates.test.ts` (the same fight at 30, 60 and 144 pictures a second).
-+  How a horror's parts lie in its skin: fitted to it by `tools/creatures/body_fit.mjs` as its hurt shape is baked
++  How a horror's parts lie in its skin: fitted to it by `tools/creatures/body_fit.mjs` as its hurt shape is baked (and, of a great one that lies behind itself when it has turned, as it lies then: `trail_poses.mjs`)
 +  (`hurt_bake.mjs`; what came of it is the shape's `body`, `data/hurt/shape.ts`), posed by `render/models/bodyCapsules.ts` for the bake and the living body alike, what needs no part named in `data/hurt/policy.ts` `LOOSE`;
 +  measured against the drawn skin by `tests/skinMeasure.ts`, which the audit `tests/bossSkin.test.ts` holds every horror to.
 +  A wound is found against the same shapes (`shapesOf`, `bodyCapsules.ts`; `tests/bossBlood.test.ts`).
@@ -4685,7 +4685,7 @@ index 9e6a9e133..06186f447 100644
   * `--at`: where it is met: at its standing, with half of what that has (short), with everything bought (cap), on the next journey (ng1) and the seventh (ng7) with what a person has
 diff --git a/tools/creatures/body_fit.mjs b/tools/creatures/body_fit.mjs
 new file mode 100644
-index 000000000..1a4bec781
+index 000000000..de3f106c9
 --- /dev/null
 +++ b/tools/creatures/body_fit.mjs
 @@ -0,0 +1,859 @@
@@ -4693,7 +4693,7 @@ index 000000000..1a4bec781
 + * A great adversary's capsules fitted to its drawn skin (docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip
 + * through"). Its maker wrote a capsule for each part it could be struck at, and nobody had ever held them against the skin: a gown, a mantle, a wing hung on the chest had none, a
 + * foot's ended before its toes, and a rim as broad as a room was one ball with metres of air about it. He walked into the first and was stopped short of the last. So the bake
-+ * (hurt_bake.mjs) asks here, for every horror alike, in the poses of its own clips:
++ * (hurt_bake.mjs) asks here, for every horror alike, in the poses of its own clips (and of one that lies metres behind itself as it turns, in those it lies in then: trail_poses.mjs):
 + *   1. What of it is flesh and what is air, as far up as he could meet it: its skin laid into cells, and the air let in from outside. A gap he could not put his shoulders in counts
 + *      as flesh, and so does what can only be come into from beneath: the inside of a gown.
 + *   2. Which of its capsules stand out into the air where he could meet them: those are drawn in (`slim`).
