@@ -163,7 +163,7 @@ vec3 ailTone(vec3 col, float r) {
   if (uAilTone.x + uAilTone.y + uAilTone.z <= 0.0) return col;
   float l = dot(col, LUMA);
   float rim = 0.4 + 0.6 * smoothstep(0.15, 0.6, r);
-  col = mix(col, l * vec3(1.14, 1.05, 0.52), uAilTone.x * smoothstep(0.14, 0.55, l) * rim); // the lights alone go sallow
+  col = mix(col, l * vec3(1.10, 1.06, 0.60), uAilTone.x * smoothstep(0.18, 0.7, l) * rim); // the lights alone go sallow
   col = mix(col, (l + 0.035) * vec3(1.05, 1.0, 0.94), uAilTone.y * rim);
   return mix(col, l * vec3(0.9, 1.0, 1.13), uAilTone.z * rim);
 }

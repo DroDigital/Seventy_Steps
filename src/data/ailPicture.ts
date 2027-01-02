@@ -21,7 +21,7 @@ export const AIL_HEART = { slow: 1, fast: 2.2, dies: 5 } as const;
 /** What of it moves the picture. */
 export const AIL_MOVES = {
   burn: { shimmer: 0.0042, takes: 0.9 }, // hot air, from below
-  poison: { swim: 0.0125, takes: 1.1, blur: 1.1, sick: 0.62 }, // the edges swim and lose their focus by turns; the lights go sallow
+  poison: { swim: 0.0125, takes: 1.1, blur: 1.1, sick: 0.46 }, // the edges swim and lose their focus by turns; the lights go sallow
   frost: { stills: 0.6, cold: 0.3 }, // what else sways in the picture sways by so much less; and its colour goes
   bleed: { throb: 0.0075, pale: 0.62 }, // the picture is pressed on each beat; and pales as the health goes
   delirium: { lean: 0.046, chroma: 0.0042, second: 1, takes: 1.3 }, // the uprights lean, the colours stand apart, and a second exposure lies over it (render/secondSight.ts)
@@ -35,9 +35,10 @@ export const SECOND_SIGHT = {
   hz: 0.115,
   flies: 0.05, // how much farther apart as it takes hold
   leans: 0.05, // and it leans the other way
-  light: 0.86, // how much of its light is laid on
-  dims: 0.43, // how much of the first is lost under it: a plate has only so much silver
-  grey: 0.22, // how much of its colour it has lost
+  light: 0.64, // how much of its light is laid on
+  dims: 0.5, // how much of the first is lost under it: a plate has only so much silver (and what is dark in both stays dark: by more light than it took the whole picture went grey)
+  floor: 0.035, // light under this leaves nothing on it
+  grey: 0.1, // how much of its colour it has lost
 } as const;
 
 type Shade = readonly [r: number, g: number, b: number];

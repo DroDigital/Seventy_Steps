@@ -48,6 +48,7 @@ void main() {
   k *= 1.0 - smoothstep(0.012, 0.06, nearness(uv) - then.a); // what stands nearer hides it: it is in the place, and not on the glass
   if (k < 0.004) discard;
   vec3 c = mix(then.rgb, vec3(dot(then.rgb, vec3(0.2126, 0.7152, 0.0722))), ${f(S.grey)});
+  c = max(c - ${f(S.floor)}, 0.0);
   gl_FragColor = vec4(c * k * ${f(S.light)}, k * ${f(S.dims)}); // laid as light is on a plate: most where the first has none (the blending: secondSight.ts)
 }
 `;
