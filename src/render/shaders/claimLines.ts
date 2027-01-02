@@ -32,7 +32,13 @@ uniform vec2 uNear; // how far off a limb begins to come in front of the clouds,
 uniform float uSolid; // how much of a body a thick one is: 0, and it is all light
 uniform vec3 uFront; // how far from the point, along its own body, it begins to be there: a front of light that runs in from the stars; how bright that is; and how fine the finest of its lines are that are there (0: its great limbs alone, 3: every hair)
 uniform vec3 uSparkHue; // ...and of what colour that front is
-uniform vec4 uBeat; // where the current is in its course, where the heart is in its beat (0..1), how strong either is
+uniform vec3 uBeat; // how far the smoke about the great ones has drifted, where the heart is in its beat (0..1), and how hard that beats
+uniform vec4 uSung[4]; // the last notes that were sung: how far in the light of each has come (from the point), which of the lines sing it (0..5), how bright it is, and how bright their stars are
+`;
+
+/** Whether a line of this number sings that note: the finer ones sing one each, and the cords they come together in carry them all. */
+const SINGS = /* glsl */ `
+float sings(float number, float voice) { return step(abs(fract(number * 13.7) * 6.0 - voice - 0.5), 0.5); }
 `;
 
 const NOISE = /* glsl */ `
@@ -92,7 +98,7 @@ export const CLAIM_LINES_FRAG = /* glsl */ `${LAID}${TOLD}
 varying vec4 vAt;
 varying vec4 vWhat;
 varying vec2 vLit;
-${NOISE}
+${NOISE}${SINGS}
 void main() {
   float past = vAt.w - uFront.x + 26.0 * (vWhat.y - 0.5); // how far behind the front this is: no two lines are equally quick
   float fine = smoothstep(vWhat.x - 1.0, vWhat.x, uFront.z + 0.35 * (vWhat.y - 0.5)); // the finest come last, and go first
@@ -106,8 +112,12 @@ void main() {
   float q = clamp(x / max(px, 0.5), -1.0, 1.0);
   float far = exp(-max(vWhat.z - 40.0, 0.0) / 120.0);
   float lamp = 0.13 + 1.25 * exp(-vAt.w / 44.0); // the nearer the point, the brighter
-  float run = pow(0.5 + 0.5 * sin(6.2832 * (vAt.w * 0.016 - uBeat.x) + vWhat.y * 1.6), 5.0) * uBeat.z;
-  float beat = exp(-5.0 * fract(uBeat.y - vAt.w * 0.0035)) * uBeat.w; // his heart, and it takes a while to reach the ends
+  float run = 0.0; // the song: with every note a light runs in from the stars that sing it
+  for (int i = 0; i < 4; i++) {
+    float since = vAt.w - uSung[i].x; // more than 0: it has been here
+    run += uSung[i].z * (since > 0.0 ? exp(-since * 0.024) : exp(since * 0.16)) * (vWhat.x > 1.5 ? sings(vWhat.y, uSung[i].y) : 1.0);
+  }
+  float beat = exp(-5.0 * fract(uBeat.y - vAt.w * 0.0035)) * uBeat.z; // its heart, and it takes a while to reach the ends
   float press = 0.5 + 0.7 * lineNoise(vec2(vAt.w * 0.3, vWhat.y * 97.0)); // it is not drawn with one pressure
   float tip = smoothstep(0.72, 1.0, vAt.z);
   vec3 own = mix(uFarHue, uOutHue, smoothstep(uZone.x - uZone.y, uZone.x + uZone.y, vAt.w + 22.0 * (press - 0.85)));
@@ -173,6 +183,7 @@ uniform vec3 uStarHue; // a star's own colour
 uniform vec4 uFew; // how many of them are left (0..1), the clock they twinkle by, and how much they do; and how far over the sky, from the point on, they have turned to him
 varying vec2 vOff;
 varying vec4 vStar;
+${SINGS}
 void main() {
   float here = smoothstep(0.0, 0.06, uFew.x * 1.06 - fract(vStar.y * 57.31)) * smoothstep(0.0, 0.16, uFew.w * 1.16 - vStar.w);
   if (here <= 0.0) discard;
@@ -183,7 +194,9 @@ void main() {
   float looks = vStar.x * vStar.x;
   vec3 hue = mix(uFarHue * (0.3 + 0.35 * vStar.z), uStarHue, looks);
   float gathers = 4.0 * vStar.x * (1.0 - vStar.x) * uFront.y; // as the front runs into it, all its light does
-  float light = (core * (mix(0.14, 0.24, looks) + 0.86 * own + 0.5 * gathers) + glow * (1.0 + 2.0 * gathers)) * mix(0.75, 1.1, looks) * uHow.w * here;
+  float sung = 0.0; // whoever sings grows bright with it
+  for (int i = 0; i < 4; i++) sung += uSung[i].w * sings(vStar.y, uSung[i].y);
+  float light = (core * (mix(0.14, 0.24, looks) + 0.86 * own + 0.5 * gathers + 0.45 * sung) + glow * (1.0 + 2.0 * gathers + 2.5 * sung)) * mix(0.75, 1.1, looks) * uHow.w * here;
   if (light <= 0.002) discard;
   float low = 0.5 + 0.5 * sin(uFew.y * (2.1 + 5.0 * fract(vStar.y * 13.7)) + vStar.y * 91.0);
   light *= 1.0 - uFew.z * (0.35 + 0.5 * fract(vStar.y * 3.3)) * low * low;

@@ -281,6 +281,16 @@ export const PLAYER_LIGHT = {
   plain: [0.5, 0.62] as const, // the gloss from which a thing he carries shows nothing of its part's drawn pattern (wood's grain, cloth's patches): lacquer, horn and metal are plain
 };
 
+/**
+ * 2027-01-02: the other people by a lamp of their own. Nothing held them back, as the investigator has been since playtest round 5: a priest in black,
+ * on his knees an arm's length from his lantern, was a yellow figure with a yellow face, paler than the flame. They keep a share of its hue and a shape.
+ */
+export const PEOPLE_LIGHT = {
+  hue: 0.5, // how much of a lamp's colour they take (all of its brightness): Arkham's lamps are yellow-green, and skin and white linen were that and nothing else
+  shoulder: 0.5, // the brightness (a lit colour's brightest channel) past which they are held back softly...
+  most: 0.9, // ...and what it never passes
+};
+
 /** How steeply a texel of a mount's page may lean from its skin (a tangent: tools/mounts/relief.py `STEEPEST` writes the page by the same). */
 export const MOUNT_LEAN = 1.25;
 

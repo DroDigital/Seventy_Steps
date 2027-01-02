@@ -2,7 +2,8 @@
  * A find taken up (2026-12-10; render only): as the investigator touches it the simulation takes it at once (systems/insight.ts says so
  * with `Taken`), and its picture is left to go: it lifts off the ground and swells a little on a flare of its own light and a burst of
  * motes, then turns faster and faster as it is drawn into the investigator's chest, shrinking, shedding motes, dithered away; a soft
- * breath as it is taken in, or, for a common thing a foe left, the sound of its pocketing (foeLootViews.ts). A casket's Echoes are not its own: they leave it as wisps (echoFx.ts) and the counter waits for them.
+ * breath as it is taken in, or, for a common thing a foe left, the sound of its pocketing (foeLootViews.ts). What a limb on the investigator has
+ * taken up of itself (limbStirs.ts) goes home on the end of it, into the breast of the coat. A casket's Echoes are not its own: they leave it as wisps (echoFx.ts) and the counter waits for them.
  */
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
@@ -11,12 +12,14 @@ import { LOOT_GLINT, LOOT_HUES, LOOT_SIZE } from '../data/foeLootTuning';
 import { LOOT_TAKE as T, TAKE_HUES } from '../data/lootTuning';
 import { ECHO_FX } from '../data/tuning';
 import type { Game } from '../systems/components';
+import { stirNow } from '../systems/limbs';
 import type { GameAudio } from './audio/gameAudio';
 import { layReady } from './errandCarveAhead';
 import { buildFigure, type Figure } from './figures';
 import { carriedLight } from './flashLights';
 import { poseFoeLoot } from './foeLootPose';
 import { poseGroundPickup } from './groundPickups';
+import { growthOn } from './growthViews';
 import { phaseAt } from './lootPose';
 import { VIAL_BELOW } from './lootVial';
 import type { Particles } from './particles';
@@ -27,7 +30,10 @@ export interface LootTake {
   readonly count: number;
 }
 
-interface Taking { figure: Figure; from: THREE.Vector3; yaw: number; hue: readonly [number, number, number]; start: number | null; quiet: boolean; loot: LootId | null; by: Entity | undefined }
+interface Taking { figure: Figure; from: THREE.Vector3; yaw: number; hue: readonly [number, number, number]; start: number | null; quiet: boolean; loot: LootId | null; by: Entity | undefined; borne: boolean }
+
+/** One that is borne home: seconds until it is in his coat, from when it goes thin, and how much of its size is left by then. */
+const BORNE = { seconds: 0.6, thin: 0.72, small: 0.4, dip: 0.06 } as const;
 
 const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
@@ -59,6 +65,19 @@ const hangOf = (f: Figure): number => (f.root.userData.hang as number | undefine
 export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Particles; audio: Pick<GameAudio, 'stinger'> }): LootTake {
   const takings: Taking[] = [];
   const chest = new THREE.Vector3();
+  const end = new THREE.Vector3();
+
+  /** As `takeAt`, for one on the end of a limb; its place is `end`. Null once nothing bears it. */
+  function borneAt(t: Taking, time: number): ReturnType<typeof takeAt> | null {
+    const growth = t.borne ? growthOn(g) : undefined;
+    if (!growth || stirNow(g)?.kind !== 'fetch') return null;
+    growth.tip(0, end);
+    const u = Math.min(1, (time - t.start!) / BORNE.seconds);
+    const near = smooth(u / 0.12); // (it is lifted off the ground to it)
+    end.lerpVectors(t.from, end, near);
+    end.y -= BORNE.dip * near;
+    return { lift: 0, scale: 1 - (1 - BORNE.small) * smooth(u), spin: 0.9 * u, drawn: 0, ghost: smooth((u - BORNE.thin) / (1 - BORNE.thin)), glow: T.glow * (1 - u) };
+  }
 
   function remove(t: Taking): void {
     scene.remove(t.figure.root);
@@ -75,7 +94,7 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
     figure.root.position.set(at.x, at.y, at.z);
     figure.root.rotation.y = yaw;
     scene.add(figure.root);
-    takings.push({ figure, from: new THREE.Vector3(at.x, at.y, at.z), yaw, hue: hueOf(model), start: null, quiet: !!echoes || (!!loot && !isRare(loot)), loot, by });
+    takings.push({ figure, from: new THREE.Vector3(at.x, at.y, at.z), yaw, hue: hueOf(model), start: null, quiet: !!echoes || (!!loot && !isRare(loot)), loot, by, borne: stirNow(g)?.kind === 'fetch' && (by === undefined || by === g.player.id) });
     while (takings.length > T.most) remove(takings.shift()!);
   });
   g.events.on('Respawned', () => {
@@ -111,7 +130,13 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
           t.start = time;
           burst(t);
         }
-        const u = (time - t.start) / T.seconds;
+        const borne = borneAt(t, time);
+        if (t.borne && !borne) { // (it let go of it, and it finds its own way to him)
+          t.borne = false;
+          t.from.copy(t.figure.root.position);
+          t.start = time;
+        }
+        const u = (time - t.start) / (borne ? BORNE.seconds : T.seconds);
         if (u >= 1) {
           if (!t.quiet) o.audio.stinger('absorb', { pitch: 0.8 + 0.25 * Math.random(), gain: 0.55 }); // (a casket's breath is its wisps', and a common thing a foe left has the sound of its pocketing: foeLootViews.ts)
           o.particles.spawn({ x: chest.x, y: chest.y, z: chest.z, life: 0.35, size: 0.25, grow: 1.8, color: t.hue, alpha: 0.5, glow: true, shape: 'ring', thick: 0.15 });
@@ -119,12 +144,15 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
           takings.splice(i, 1);
           continue;
         }
-        const s = takeAt(u);
+        const s = borne ?? takeAt(u);
         const f = t.figure;
         if (t.loot) poseFoeLoot(f, 1e6, time + phaseAt(t.from)); // its light keeps its own life as it goes
         else poseGroundPickup(f, time);
-        f.root.position.lerpVectors(t.from, chest, s.drawn);
-        f.root.position.y += s.lift * (1 - s.drawn) - hangOf(f) * s.scale * s.drawn; // (what hangs is drawn in by its middle, not by the floor under it)
+        if (borne) f.root.position.set(end.x, end.y - hangOf(f) * s.scale, end.z);
+        else {
+          f.root.position.lerpVectors(t.from, chest, s.drawn);
+          f.root.position.y += s.lift * (1 - s.drawn) - hangOf(f) * s.scale * s.drawn; // (what hangs is drawn in by its middle, not by the floor under it)
+        }
         f.root.rotation.y = t.yaw + s.spin;
         f.root.scale.setScalar(Math.max(1e-3, s.scale * (t.loot ? LOOT_SIZE : 1)));
         if (t.loot && i < LOOT_GLINT.lamp.most) carriedLight(`loot:take:${i}`, { x: f.root.position.x, y: f.root.position.y + 0.3, z: f.root.position.z }, t.hue, LOOT_GLINT.lamp.strength * (1 - s.ghost), LOOT_GLINT.lamp.range, undefined, LOOT_GLINT.lamp.steps); // (its lamp goes with it into the coat)

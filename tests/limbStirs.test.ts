@@ -62,6 +62,10 @@ const about = (s: Stood): Record<StirKind, Parameters<typeof stir>[2]> => ({
 });
 /** Where its end is to be on the frame on which the thing is done, where that is one place. */
 const SPOTS: Partial<Record<StirKind, (s: Stood) => THREE.Vector3>> = {
+  strike: ({ g, foe }) => { // where the wound is drawn (render/models/modelBlows.ts `slap`): the near side of it, at the height of its breast
+    const [{ pos }, body] = [g.ecs.c.transform.get(foe)!, g.ecs.c.body.get(foe)!];
+    return new THREE.Vector3(pos.x - body.radius * 0.8, pos.y + Math.min(1.45, body.aimHeight), pos.z);
+  },
   snuff: (s) => s.f.lantern!.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.1, 0)),
   topple: () => new THREE.Vector3(1.0, 0.35, 0.3), knock: () => new THREE.Vector3(0.83, 1.25, 0), fetch: () => new THREE.Vector3(1.3, 0.07, 0.7),
 };
@@ -102,7 +106,7 @@ describe('the limbs on him as they stir (render/limbStirs.ts)', () => {
   it.each(Object.keys(STIR_DEFS) as StirKind[])('%s: still at first, whole all the way, and there on the frame on which it is done', async (kind) => {
     const r = await follow(kind, Math.max(4, STIR_DEFS[kind].from) as Stage);
     expect(r.begun, 'for a tenth of a second nothing of it moves').toBeLessThan(0.05);
-    if (r.spot) expect(r.done.tip.distanceTo(r.spot), 'it is where the thing is').toBeLessThan(0.14);
+    if (r.spot) expect(r.done.tip.distanceTo(r.spot), 'it is where the thing is').toBeLessThan(kind === 'strike' ? 0.2 : 0.14);
     if (kind !== 'hide') expect(r.long, 'it is a limb, and never a stump').toBeGreaterThan(0.45);
     expect(r.quick, 'it goes, and does not leap').toBeLessThan(kind === 'strike' ? 0.5 : 0.25);
     const last = r.row.at(-1)!;

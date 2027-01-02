@@ -7,7 +7,7 @@ import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE
  * (shaders/eldritch.ts).
  */
 
-import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR } from '../../data/fxTuning';
+import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR, PEOPLE_LIGHT } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
@@ -1034,6 +1034,7 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
   lamp += painted * paintOn(tex * vTint) * (1.0 - character); // what an oil paints on the walls
   float lampShare = mix(1.0, uCharacterLight, character) * keyLit;
   lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * lampShare; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
+  lamp = mix(lamp, mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, ${PEOPLE_LIGHT.hue.toFixed(3)}), character * (1.0 - self)); // (2027-01-02: a person keeps their own colours by a lamp: data/fxTuning.ts PEOPLE_LIGHT)
 #endif
   if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * lanternHue(ld) * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
@@ -1070,6 +1071,12 @@ ${FIGURE_STONE_LIT}
   float held = mix(1.0, most / peak, self * max(1.0 - uEmissive, 0.0));
 #else
   float held = mix(1.0, min(1.0, uSelfMax / peak), self * max(1.0 - uEmissive, 0.0));
+#endif
+#ifndef CREATURE_MODEL
+  if (character > 0.5 && self < 0.5 && peak > ${PEOPLE_LIGHT.shoulder.toFixed(3)}) { // (2027-01-02: and the other people, softly: beside their own lantern they were flat and as bright as its flame)
+    const float room = ${(PEOPLE_LIGHT.most - PEOPLE_LIGHT.shoulder).toFixed(3)};
+    held = mix((${PEOPLE_LIGHT.shoulder.toFixed(3)} + room * (1.0 - exp((${PEOPLE_LIGHT.shoulder.toFixed(3)} - peak) / room))) / peak, 1.0, uEmissive);
+  }
 #endif
   lit *= held;
   tex = mix(tex, vec3(1.0), 0.6 * uEmissive); // a lit thing shines through its texture

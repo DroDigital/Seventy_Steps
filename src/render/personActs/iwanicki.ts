@@ -45,7 +45,7 @@ const KNEES = { R: V(-0.2, 0.055, 0.17), L: V(0.135, 0.055, 0.24) } as const; //
 const ANKLES = { R: V(-0.16, 0.2, -0.2), L: V(0.14, 0.15, -0.13) } as const;
 const TUCKED = 1.2;
 const FLAME = 0.1; // metres over the lantern's foot
-const LAMP_POWER = 1.35;
+const LAMP_POWER = 1.1; // (1.35 until 2027-01-02: at an arm's length it took the black out of his cassock)
 
 /** When each thing of one round is begun, in seconds from its start. */
 interface Round {
