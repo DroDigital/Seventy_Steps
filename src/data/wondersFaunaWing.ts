@@ -132,11 +132,12 @@ export const CLOAKS = {
   every: 24, // metres to a side of the squares a company is looked for in, in `share` of which there is one
   share: 0.8,
   about: 5.2, // how wide it sits
-  of: [15, 26] as readonly [number, number],
-  apart: 0.17,
+  of: [24, 40] as readonly [number, number],
+  apart: 0.34, // metres from one to the next...
+  tries: 6, // ...and how many places are looked at for each that is taken: the highest are
   tall: 0.34, // metres: no lower plant is sat on, and that not below `up` of its height
-  up: 0.62,
-  size: 0.205, // metres from tip to tip: a hand and a half
+  up: 0.82,
+  size: 0.24, // metres from tip to tip: two hands
   /** The share of its colours it gives back of itself: "a dim though distinct luminosity seemed to inhere in all the vegetation, grass, leaves, and blossoms alike", and in what has fed on them; its pale hem above all. */
   pale: 0.36,
   spread: 0.14,
@@ -163,11 +164,12 @@ export const WHITES = {
   share: 0.72,
   about: 7.5,
   of: [72, 118] as readonly [number, number],
-  apart: 0.12,
+  apart: 0.17,
+  tries: 2.6,
   heart: 0.06, // how much of a blossom's heart a point must have
   size: 0.145,
   spread: 0.22,
-  pale: 0.19, // the share of its own white it gives back in the dark, as chalk does: or it is one more flower among the flowers it sleeps on
+  pale: 0.3, // the share of its own white it gives back in the dark, as chalk does: or it is one more flower among the flowers it sleeps on
   near: 34,
   rises: 9,
   shy: 2.6, // metres from one of them he may come before it goes up...
@@ -178,7 +180,7 @@ export const WHITES = {
   speed: 2.1,
   beat: 8.5,
   flits: [9, 50] as readonly [number, number], // seconds until one goes to another flower by itself
-  slack: 0.4, // how far open the slackest of them holds them asleep: most are shut, and edge-on a shut one is a line
+  slack: 0.6, // how far open the slackest of them holds them asleep: most are shut, and edge-on a shut one is a line
   stirs: [5, 22] as readonly [number, number], // and until one half opens its wings in its sleep
 } as const;
 

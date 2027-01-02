@@ -12,7 +12,7 @@ import { chunkContent } from '../../world/chunks';
 import { worldLayout } from '../../world/placements';
 import { inDungeon, surface } from '../../world/terrain';
 import { chunkOf, regionAt } from '../../world/worldMap';
-import { seatsAbout, type Liked } from '../planting/seats';
+import { seatsAbout, type Liked, type Seat } from '../planting/seats';
 import { butterflyFrag, BUTTERFLY_VERT, type Plumage } from '../shaders/butterfly';
 import { worldUniforms } from '../worldMaterial';
 import { butterflyForm, CUTS } from './butterflyForm';
@@ -64,7 +64,7 @@ function swarmOf(scene: THREE.Object3D, kind: Plumage): { begin(): void; put(f: 
   };
 }
 
-interface Way { region: string; every: number; share: number; about: number; near: number; rises: number; apart: number; salt: number; of: readonly [number, number] }
+interface Way { region: string; every: number; share: number; about: number; near: number; rises: number; apart: number; tries: number; salt: number; of: readonly [number, number] }
 /** What a company of them is, and where: the same squares for both kinds. */
 interface Kind {
   way: Way;
@@ -73,6 +73,17 @@ interface Kind {
   place(x: number, z: number): { to: number; off: number } | null;
   size(rng: () => number): number;
   live(c: Company, f: WonderFrame, going: { way: number; pace: number }, rng: () => number): void;
+}
+
+/** Of many places to sit the highest, no two nearer than `apart`: on what stands over the rest, where it is seen, and not down among the stalks. */
+function crowns(seats: readonly Seat[], apart: number, most: number): Seat[] {
+  const high = new Map(seats.map((s) => [s, s.y - surface(s.x, s.z)]));
+  const out: Seat[] = [];
+  for (const s of [...seats].sort((a, b) => high.get(b)! - high.get(a)!)) {
+    if (out.length >= most) break;
+    if (!out.some((o) => Math.hypot(o.x - s.x, o.z - s.z) < apart)) out.push(s);
+  }
+  return out;
 }
 
 function createButterflies(scene: THREE.Object3D, name: string, plumage: Plumage, k: Kind): Wonder {
@@ -91,10 +102,10 @@ function createButterflies(scene: THREE.Object3D, name: string, plumage: Plumage
     const spot = regionAt(x, z)?.id === way.region && !inDungeon(x, z) ? k.place(x, z) : null;
     if (!spot) return null;
     const of = Math.round(between(rng, way.of));
-    const all = seatsAbout(x, z, way.about, Math.ceil(of * 1.6), way.apart, k.like, rng);
+    const all = seatsAbout(x, z, way.about, Math.ceil(of * way.tries), way.apart * 0.4, k.like, rng);
     if (!all) return undefined;
     const roads = chunkContent(chunkOf(x), chunkOf(z)).roads;
-    const seats = all.filter((s) => roadShare(roads, s.x, s.z) < 0.3);
+    const seats = crowns(all.filter((s) => roadShare(roads, s.x, s.z) < 0.3), way.apart, Math.ceil(of * 1.6));
     if (seats.length < 8) return null;
     const c: Company = { at: { x, y: surface(x, z), z }, fliers: [], seats, ...spot, up: 0 };
     for (let n = 0; n < Math.min(of, Math.floor(seats.length * 0.7)); n++) c.fliers.push(flier(seats[n]!, spot.off ? spot.to + (rng() - 0.5) * 0.5 : rng() * Math.PI * 2, k.size(rng), rng));

@@ -10,7 +10,7 @@
  *
  * A view may also be one of the realm's living wonders (render/wonders/; docs/SKIES.md, Part II): `w:<name>[:<out>[:<bear>[:<up>[:<fov>[:<nth>[:<rise>]]]]]]`, `out` metres from it (6), from `bear` degrees round it, the eye `up`
  * metres higher than it, looking `rise` metres (0) over it, over the land as it lies there (with nothing that stands on it; `--props`: with its trees, stones and houses; `--land`: with all that stands and grows there, and the sea). `--run` seconds (4) go by
- * before; `--frames` takes so many, `--gap` seconds of its life apart; `--walk` m/s he goes toward it meanwhile; with `--follow` the eye looks after it. `--at sign:out:bear` or `--at x:z`: where it is looked for. `--coded` leaves the sculpts out
+ * before; `--frames` takes so many, `--gap` seconds of its life apart; `--walk` m/s he goes toward it meanwhile, and `--behind` so many metres after him the eye goes (0: it is his); with `--follow` the eye looks after it. `--at sign:out:bear` or `--at x:z`: where it is looked for. `--coded` leaves the sculpts out
  * (render/wonders/sculpts.ts), for the forms made in code in their place. `--wonders` has them in the plain views too. In the game: tools/wonder_shots.mjs.
  */
 
@@ -19,7 +19,7 @@ import { SPOTS } from './skies/spots.mjs';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--views', '--phase', '--weather', '--mind', '--t', '--cols', '--width', '--scale', '--set', '--veil', '--each', '--url', '--frames', '--gap', '--run', '--walk', '--at'];
+const FLAGS = ['--views', '--phase', '--weather', '--mind', '--t', '--cols', '--width', '--scale', '--set', '--veil', '--each', '--url', '--frames', '--gap', '--run', '--walk', '--behind', '--at'];
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
@@ -46,7 +46,7 @@ for (const region of regions) for (const phase of nums('--phase', 0.35)) for (co
     const [name, away = 6, bear = 0, up = 0.5, fov = 66, nth = 0, rise = 0] = view.slice(2).split(':').map((v, i) => (i ? Number(v) : v));
     const all = await page.evaluate(([s, w]) => window.studio.shootWonder(s, w), [
       { region, at: spotOf(region), phase, weather: flag('--weather', 'clear'), mind, t, scale: Number(flag('--scale', 1.6)), bare: false, veil: Number(flag('--veil', 0)), set, props: args.includes('--props') },
-      { name, out: away, bear, up, fov, nth, rise, run: Number(flag('--run', 4)), frames: Number(flag('--frames', 1)), gap: Number(flag('--gap', 0.5)), land: args.includes('--land'), walk: Number(flag('--walk', 0)), follow: args.includes('--follow') },
+      { name, out: away, bear, up, fov, nth, rise, run: Number(flag('--run', 4)), frames: Number(flag('--frames', 1)), gap: Number(flag('--gap', 0.5)), land: args.includes('--land'), walk: Number(flag('--walk', 0)), behind: Number(flag('--behind', 0)), follow: args.includes('--follow') },
     ]);
     if (!all.length) console.log(`${region} ${name}: none about`);
     for (const [k, shot] of all.entries()) {
