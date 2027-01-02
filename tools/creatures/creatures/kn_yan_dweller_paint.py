@@ -3,6 +3,9 @@ The K'n-yan Dweller's page (docs/creature_models/kn_yan_dweller.md): the texture
 words (the blue-black patterned robe, its narrow gold edging, the gold fillet, the bare hands and face), found again on the baked mesh.
 The sheet asks the cloth's pattern a little lighter at the sleeves, so the eyes-to-brow gesture reads against it in the blue light, and
 the sharpest gilt for the sword's guard; the blade is a dull steel, the grip dark leather. Tripo's baked highlights are drawn in.
+
+Since 2026-12-28 he wears the generator's own picture (mends/kn_yan_dweller.py), where the robe is let up. Of this page only the short
+sword is seen (kn_yan_dweller_wear.py); the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

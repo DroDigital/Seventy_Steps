@@ -4,6 +4,10 @@ platter, found again on the baked mesh and carried where the tale has them: "in 
 it", paler down the breast and the belly; the lips swollen, a dull red going green; the eyes glassy and pale, clouded like a dead fish's,
 with a dim pupil so that their turning is seen. The platter is bright gold, its stones "rubies and diamonds" turn about: four red, four
 white (Tripo made its rubies magenta). The flames are painted here, the hue the thrown one has (src/data/shotForms.ts), and glow.
+
+Since 2026-12-28 it wears the generator's own pictures (being_of_ib_wear.py, mends/being_of_ib.py), its eyes among them. Of this page
+only the flames are seen, and a few small places on the platter; the rest is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations

@@ -6,6 +6,10 @@ the ears, which came a blue black, are balanced to the body's hide (tripo_match.
 of the sheet; the belly's grey-green, which fits, is left. Painted still: the mouth's lining (the faces tsathoggua_body cut), and the tongue darker red
 (tsathoggua_tongue.py). The lining is lip where the lips meet, a wet red behind them that has the lips' own folds, and dark down the throat. No glow: the
 eyes stay the dull pale Tripo gave them.
+
+Since 2026-12-28 he wears the generator's own pictures (tsathoggua_wear.py, mends/tsathoggua.py), the fur as black as it came. Of this page only the
+mouth's lining and the tongue are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again. The light his eyes have
+now is the game's (src/data/eyeLights.ts).
 """
 
 from __future__ import annotations

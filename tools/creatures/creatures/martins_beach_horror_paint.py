@@ -5,6 +5,10 @@ the baked mesh. The hand changes: the two eyes Tripo gave it at the sides of the
 single, deep-set eye" painted in the socket pressed into the middle of the brow (martins_beach_horror_body.py): a wet black ball, its
 iris a dull sea-green "alight" with a dim light of its own (the sheet: "lit dimly from within"), the socket's rim darkened. The rope is
 "the hempen line".
+
+Since 2026-12-28 it wears the generator's own picture (mends/martins_beach_horror.py), and the eye in its brow is one of the generator's
+own two (martins_beach_horror_wear.py). Of this page only the rope is seen; the rest is only what build.py lays on the undressed model,
+and wear.py takes off again.
 """
 
 from __future__ import annotations

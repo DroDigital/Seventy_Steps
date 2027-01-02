@@ -70,6 +70,9 @@ def _eyes(p):
 
 
 def _shantak(p):
+    """“a noxious horde of leering shantaks to whose wings still clung the rime and nitre of the nether pits” (The Dream-Quest of Unknown Kadath): rime lies
+    along the wings' leading edges, before and behind, where the generator had made a few white flecks at the torn hem; and for the leer, whose eyes had come a
+    dull olive, the sockets and the balls go dark with a small cold light caught in each."""
     _rime(p)
     _eyes(p)
 

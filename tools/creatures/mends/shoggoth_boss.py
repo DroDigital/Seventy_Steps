@@ -4,7 +4,9 @@ The Elder Shoggoth's pictures (tools/creatures/wear_retouch.py): the mass, and t
 
 from __future__ import annotations
 
-from mends.shoggoth import PUSTULE, eyes_of, glistening
+import numpy as np
+
+from mends.shoggoth import PUSTULE, SHEEN, eyes_of, glistening
 from wear_retouch import ramp
 
 
@@ -18,4 +20,13 @@ def _shoggoth_boss(p):
     p.dye(PUSTULE, 0.72, eyes_of(p, 0.32) * (1.0 - foot))
 
 
-MENDED = {'shoggoth_boss': _shoggoth_boss}
+def _tentacle(p):
+    """Its pustules came an acid lime, one at its root as broad as the mass's own great eyes: beside those they were another creature's. They are of the one
+    greenish light now, and as light; and the violet in its folds is a sheen, no stronger than the mass's (`SHEEN`)."""
+    lime = ramp(0.060, 0.095, p.strength) * p.hue(125, 45)
+    p.ab = p.ab * (1.0 - (1.0 - lime) * (1.0 - np.minimum(1.0, SHEEN / np.maximum(p.strength, 1e-3))))[..., None]
+    p.light(1.25, lime * ramp(0.42, 0.52, p.L))
+    p.dye(PUSTULE, 0.85, lime)
+
+
+MENDED = {'shoggoth_boss': _shoggoth_boss, 'shoggoth_boss_tentacle': _tentacle}

@@ -4,6 +4,9 @@ again on the baked mesh and carried where the tale and the sheet have them: "gre
 faint green under the skin in its folds; the feelers ("short pink tentacles") a fleshy pink, darker at their roots. The props are
 painted here: the pole's shaft dark wood and its head iron (the man of Leng's spear read for its grain), the javelin iron, the flute
 the ivory Tripo carved for the High Priest's. No glow.
+
+Since 2026-12-28 it wears the generator's own pictures (moon_beast_wear.py, mends/moon_beast.py), and so do the pole and the javelin.
+Of this page only the flute is seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

@@ -8,6 +8,10 @@ and a wet light (Tripo left it the cleft's own dark red). The parts made apart (
 the two lashes, the skirt's whip `p3`, the trunk `r1`) are drawn most of the way to the shell's black, their ridges kept, and where each
 leaves the root it is the body's colour outright, so no seam shows; each support's and lash's talon is a pale horn with a faint light of
 its own, readable on the floor and in the veil.
+
+Since 2026-12-28 it wears the generator's own pictures, and its eye and the wet red about it are theirs, lit as they are (yeb_wear.py,
+mends/yeb.py). Of this page only the faint light on the talons is laid; the rest is only what build.py lays on the undressed model, and
+wear.py takes off again.
 """
 
 from __future__ import annotations

@@ -5,6 +5,10 @@ claws), its light and dark drawn apart so that his folds read from thirty metres
 let go darker and wetter. His feelers go from his hide's green to a browner flesh at their ends, creased across, two rows of suckers
 along them; his wings are read off their own picture (cthulhu_wings.py); the weed is made here, strand by strand. Only his eyes keep
 a light in the dark.
+
+Since 2026-12-28 his hide is the generator's own picture (cthulhu_wear.py, mends/cthulhu.py). What no generator made keeps the page this
+painter laid, for the wings' picture is not at hand to lay it anew (wear_kept.py): the wings, the feelers, the weed, the eyes with their lids
+and the flaps he bursts into, what of them is his hide turned to the picture's green.
 """
 
 from __future__ import annotations

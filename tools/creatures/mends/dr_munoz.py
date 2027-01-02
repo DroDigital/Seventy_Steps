@@ -12,9 +12,9 @@ from wear_retouch import ramp
 
 def _dr_munoz(p):
     """“his lividly inclined complexion and coldness of touch”, “his bloodless-looking hands” (Cool Air): his face came lilac with red cheeks, his neck and
-    ears and above all his hands a raw violet. They take a corpse's grey, a little livid (“grey-mauve, never violet”: his sheet), each wrinkle and spot as
-    light as it was, the hands a little lighter. And the glasses, lit deep blue, are “an old-fashioned pince-nez” before “full, dark eyes”: dark glass, a
-    breath of blue left."""
+    ears and above all his hands a raw violet. They take a corpse's grey, a little livid (“pale, livid in the hollows and at the fingertips; never an
+    anomaly hue”: his sheet), each wrinkle and spot as light as it was, the hands a little lighter. And the glasses, lit deep blue, are “an old-fashioned
+    pince-nez” before “full, dark eyes”: dark glass, a breath of blue left."""
     q, _ = p.at
     head, hands = ramp(0.80, 0.82, q[..., 1]), ramp(0.27, 0.30, np.abs(q[..., 0]))
     bare = np.maximum(head, hands)

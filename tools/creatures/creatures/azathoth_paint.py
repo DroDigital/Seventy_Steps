@@ -4,6 +4,10 @@ Azathoth's page (docs/creature_models/azathoth.md, Phase 20d): the colours Tripo
 brightness. What the tale asks beyond that is laid over: the orange heat is drawn out of the domes ("black Azathoth"), the insides of his mouths are a
 dead violet going to nothing, and far in are teeth, rows of them, too many, of which nothing is seen till the mouths stand wide. No eye, no star, and
 nothing on the page glows (the whirl is the game's: src/render/shaders/whirl.ts).
+
+Since 2026-12-28 he wears the generator's own pictures (azathoth_wear.py, mends/azathoth.py), and the teeth are painted into the mouth's. Of this page
+only what is swallowed down in his throats is seen (azathoth_throats.py); the rest is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations

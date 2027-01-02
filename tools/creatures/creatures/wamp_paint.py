@@ -5,6 +5,9 @@ swung to one dull earth-brown, each keeping its own lights and darks, its warts 
 toes a little brighter than the skin between them; the loose sac of the throat is pale; grave-earth is caked dark on the belly and in
 patches on the webs; the eyes are a flat yellow in a dark rim; the mouth is dark within. A paler line runs down its back, as its frames
 have it. No glow.
+
+Since 2026-12-28 it wears the generator's own pictures (wamp_wear.py, mends/wamp.py), its eyes lit a little as they came and no earth
+caked on it, and of this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

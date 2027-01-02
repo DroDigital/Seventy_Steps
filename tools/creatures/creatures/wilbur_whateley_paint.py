@@ -22,6 +22,9 @@ tale asks and must read at the game's distance:
   darker than the next, the lesser paler; the trunk the same skin "with purple annular markings", its mouth the throat;
 - the book: old dark leather boards, worn paler at their edges, a tooled frame on each, the spine banded, the pages' yellowed edges
   showing between the boards on its other three sides.
+
+Since 2026-12-28 he wears the generator's own pictures (wilbur_whateley_wear.py, mends/wilbur_whateley.py). Of this page the under-skin, the
+hip eyes and the book are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

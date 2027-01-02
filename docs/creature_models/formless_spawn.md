@@ -59,6 +59,7 @@ Build the folds in code on one surface. Give each working lobe a continuous path
 256 px page so a ridge can roll through the body without crossing a hard colour change. Use violet-grey
 on a few high folds and keep the troughs black. At rest move one ridge into the next at irregular intervals.
 Check for stretched texels when the lip narrows. Keep the same four roots through both mesh reductions.
+(The plan for its first page; what it wears today: the last section.)
 
 ## Built (Phase 15b, 2026-12-18)
 
@@ -74,3 +75,17 @@ the field note above waits on that.
 
 - [formless_spawn_turn_moon.png](formless_spawn_turn_moon.png)
 - [formless_spawn_strike.png](formless_spawn_strike.png) (`nkai_fold`)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It has a body built in code, so there is no generator's picture of it. Its painter lays matter cut from the pictures of other creatures over it
+(`tools/creatures/wear_swatch.py`), at 481 texels to the metre where there were 60: `formless_spawn_painted.jpg`, 2048 px a side.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+What it lays is the slime of one of the Other Gods, the black wet hide of its breast that hangs in folds: down the mass, and drawn out along each of the
+four shapes it puts forth. It is near-black all over, blacker in the troughs, with a muted violet on the high folds and along the backs of the curls. One
+gleam before the mass lay as broad and as even as a rag; it has a slope in it now, bright at its rim and going down into the slime. Nothing of it is lit.
+
+Seen and left: at the ends of the two lobes before it the folds lie in rings, and some of the gleams read as white blotches.

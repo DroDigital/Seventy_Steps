@@ -68,7 +68,7 @@ Draft Tripo prompt for the animal
 > Blunt pale face, flat nose, heavy lips and a single stub of horn midway across the forehead. Massive barrel,
 > short legs, four broad soft pads planted apart. Relaxed stance, mouth slightly parted. No shell, saddle or rider.
 
-## Built (Phase 15b, 2026-12-18)
+## Built (Phase 15b, 2026-12-18; the triangles, the page and the paint of the feet overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=gyaa_yothn`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page),
 22 bones, 17 clips. The furred load animal (decided 3): the Tripo HD body below, unrigged, with our own four-footed skeleton,
@@ -104,7 +104,27 @@ Negative prompt: `trunk, elephant, tusks, side horns, two horns, cow horns, antl
 - [gyaa_yothn_turn_moon.png](gyaa_yothn_turn_moon.png)
 - [gyaa_yothn_strike.png](gyaa_yothn_strike.png) (`gyaa_brow`)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`gyaa_yothn`, 2048 px a side), on one sheet of 2588 × 2048: 549 texels
+to the metre where the baked page had 56. The few triangles that no cut could put right, 6 % of its surface, wear a picture sampled anew from the original's
+own colours (`gyaa_yothn_laid.jpg`). Cut along the picture's islands, its three levels have 15,565 / 7,562 / 4,148 triangles (they had 5,000 / 2,500 / 1,150);
+shape, bones, clips and hurt shapes are as they were. The file is 1,479 kB (was 468). Put right on the generator's own picture, at its full size and no
+further than this (`tools/creatures/mends/gyaa_yothn.py`): “great floundering white things, with black fur on their backs” (The Mound): the black came on the
+neck alone. The same pelt, its own, runs on down the spine and over the rump, and ends in the points of its locks.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Nothing of it is painted by code. The black on its back is its own mane laid again in laps (`MANE`, `_nap` in the mend): out from the spine, down either side
+and straight down over the rump. Face, flanks and legs are the generator's white, and the horn is a pale bone. No eye light is given to it in
+`src/data/eyeLights.ts`.
+
+Seen and left: the soft grey that was painted over the feet went with the old page, and the generator's hooves show again, dark grey with a cleft in front,
+where the tale has pads. The shape is still the round pad; only the picture says hoof. Over the shoulders a few bare grey-brown places show between the locks,
+and under the pelt's edge small black flecks lie loose on the white.

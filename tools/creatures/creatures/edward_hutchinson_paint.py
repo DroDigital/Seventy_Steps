@@ -4,6 +4,10 @@ words (the long black hooded cloak to the ground, worn and dull; the long pale g
 long pale hands, the heavy ring), found again on the baked mesh. The face is darkened toward the hood's rim and under the brow, so it
 lies in the hood's shadow as the sheet asks; the deep-set eyes keep a faint light of their own, the only light of his face (the
 sheet's `eyeL`/`eyeR`: invented, fitting).
+
+Since 2026-12-28 he wears the generator's own picture (mends/edward_hutchinson.py), and its eyes are what is lit
+(edward_hutchinson_wear.py). Of this page only black cloth is seen, at the cloak's flared hem and in the mouths of the sleeves; the
+rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

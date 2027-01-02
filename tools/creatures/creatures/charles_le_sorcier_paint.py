@@ -8,6 +8,10 @@ out to the marble's white, the lines and hollows it drew kept as grey (`MARBLE`)
 taken down to black (`HAIR`); the eyes' sockets are black, with nothing in them (`CAVE`). No mark of his trade, no stain, no fire
 (2026-12-04, the author: "don't invent anything"). The whole page is brought to the frames' own mean (`MATTER`, what his realm tone is
 measured on). Nothing keeps its own light.
+
+Since 2026-12-28 he wears the generator's own picture (mends/charles_le_sorcier.py), and of this page nothing is seen: it is only what
+build.py lays on the undressed model, and wear.py takes off again. The marble and the black of the eyes are the mend's now; his hair and
+his beard are as they were generated.
 """
 
 from __future__ import annotations

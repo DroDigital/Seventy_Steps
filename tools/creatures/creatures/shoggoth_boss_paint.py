@@ -5,8 +5,8 @@ greenish eyes staring out all over it ("myriads of temporary eyes forming and un
 evened and the eyes' whites held, so that only the eyes that move are lit; the pods are brought to the mass's brightness and most of the way to its hue
 (tripo_match.py), one matter. Black as it came, it goes a little to a petrol black, and a violet sheen turns through it where the mass faces away (the
 tale's "iridescent", the references' oil on tar: `tar`). What its code made is in matter of the generator's (shoggoth_paint.py), and is all of this page that is worn
-since 2026-12-27: the eye-pustules that swell and sink, each one of the great eyes it made on the mass; its throat; and the mouths its flesh opens, the three
-that tear open at its change of phase fainter until then.
+since 2026-12-27: the eye-pustules that swell and sink, each one of the great eyes it made on the mass; its throat; and the five toothed mouths
+its flesh opens, and the three that tear open at its change of phase, fainter.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import tripo_page as page
 
 MIDDLE = 0.10
 PODS = 0.7  # how far the pods are balanced to the mass
-TORN = 0.6  # how far a mouth that has not torn open yet is seen
+TORN = 0.40  # how far a mouth that has not torn open yet is seen
 # The finest eyes the generator made on the mass, one high: the middle of each ball, how wide it is, and which way it looks
 EYES = (((0.077, 0.748, 0.211), 0.0452, (0.15, 0.05, 0.98)), ((-0.031, 0.677, 0.252), 0.0386, (-0.21, 0.26, 0.94)), ((0.161, 0.558, 0.233), 0.0500, (0.27, 0.16, 0.95)),
         ((-0.125, 0.515, 0.284), 0.0451, (-0.38, -0.03, 0.92)), ((0.078, 0.486, 0.283), 0.0456, (0.04, -0.10, 0.99)))

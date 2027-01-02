@@ -17,6 +17,7 @@ EYES = ((0.0793, 0.946, 0.109), (-0.0793, 0.946, 0.109))
 SILT = 0.38  # how light the mud is, on the shin as on the stump that is set under it
 STRAP = (0.5625, 0.0125)  # the hide strap about its hips: its middle's height and half its breadth (venusian_man_lizard_arms.py BELT, in the stance it was made in)
 LEATHER, STITCH = (92, 56, 36), (168, 148, 108)
+POISON = (116, 146, 50)  # the wet green of a dart's head
 
 
 def _blotched(q, fine, seed):
@@ -90,4 +91,14 @@ def _tentacle(p):
     p.dye(PALE, 0.92).light(0.92, about=0.60)
 
 
-MENDED = {'venusian_man_lizard': _body, 'eryx_stump': _stump, 'eryx_snout': _snout, 'eryx_tentacle': _tentacle, 'eryx_sword': _sword}
+def _pouch(p):
+    """“swords and poison darts” (In the Walls of Eryx): the heads of the six darts that stand in its pouch were bare grey points, and the one it blows has a wet green
+    head. They are as green, and as they were but for that: the shafts are wood, the pouch its hide."""
+    x, y = p.at[0][..., 0], p.at[0][..., 1]
+    wood = p.hue(68, 40) * ramp(0.020, 0.040, p.strength)
+    starts = np.where(x < -0.02, 0.865, 0.745)  # (the two long ones at its left are blades to half their length)
+    head = ramp(starts, starts + 0.02, y) * np.maximum(ramp(0.45, 0.85, 1.0 - wood), ramp(0.945, 0.955, y))
+    p.light(1.12, head, about=0.62).dye(POISON, 0.88, head, least=0.5)
+
+
+MENDED = {'venusian_man_lizard': _body, 'eryx_stump': _stump, 'eryx_snout': _snout, 'eryx_tentacle': _tentacle, 'eryx_sword': _sword, 'eryx_pouch': _pouch}

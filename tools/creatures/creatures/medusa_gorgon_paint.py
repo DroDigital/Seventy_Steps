@@ -10,6 +10,9 @@ and by hand what the tale asks and must read at the game's distance:
 - the hair on her scalp jet black ("jet black hair");
 - the ten ropes, which are none of the generator's: the hair it made on her head (the locks drawn back over her right ear), laid along each in strands wound
   about one another, dark between them and oily on their backs ("arrange itself in distinct ropes or strands"; "half-oily, half-crinkly"; "oily inkiness").
+
+Since 2026-12-28 she wears the generator's own picture (mends/medusa_gorgon.py), her eyes the size they were generated. Of this page only the ten ropes are
+seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

@@ -8,6 +8,10 @@ brown muzzle and a wash of tawny hair still read as a lion". Painted still: wher
 the coat where the page is ochre: render/models/colossusFur.ts); "the face sinks in behind the jaws", the hollow and the teeth in it; the wet about the
 mouths; the lip feelers and the "dull ivory" hooks, which are made by hand: both are horn, ringed and stained, its matter that of Lilith's horn
 (wear_swatch.py, 2026-12-28), dark where they leave the flesh. No glow.
+
+Since 2026-12-28 it wears the generator's own pictures (colossus_pyramids_wear.py, mends/colossus_pyramids.py), yellow all over: the blue-black was the
+sheet's, not the tale's. Of this page the hooks and the feelers are seen, and the whole of it is kept unseen as `coat`, for where it is ochre the locks
+grow.
 """
 
 from __future__ import annotations

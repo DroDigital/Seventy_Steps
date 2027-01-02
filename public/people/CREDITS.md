@@ -8,16 +8,16 @@ they hold and carry is built by the game's own code.
 
 **Their pictures** (`textures/`), since 2026-12-28, are the very ones the Studio made with the bodies, 2048 × 2048, not baked and not
 painted over. Eleven are the downloaded bytes; Nathaniel Wingate Peaslee's, Kuranes's, Randolph Carter's and the investigator's are
-mended in one fault each (`tools/people/mend.py`): the weave of Nathaniel's coat, which ran out in pale smears on its back and sides, is
+mended (`tools/people/mend.py`): the weave of Nathaniel's coat, which ran out in pale smears on its back and sides, is
 drawn on (10.7 % of the picture); a fold of Kuranes's robe drawn black is closed (0.3 %); Carter's hair, drawn plum, is near-black brown
-(1.1 %, the tint alone); the investigator's boots and belt, brown in front and grey behind, are one brown leather (9.4 %, the tint
-alone). `nathaniel_laid.jpg` and `carter_laid.jpg` hold the same colours once more for the hundredth of those two bodies that wears them
-wrongly in the generator's own layout. What the generator did not make of the investigator (gloves, linings, strap, satchel, holster, brass and iron) is painted by
+(1.1 %, the tint alone); the investigator's coat and hat, lit navy from his left and grey elsewhere, are one
+grey cloth and one brown felt, and his boots and belt, brown in front and grey behind, one brown leather (51.5 %, the tint alone). `nathaniel_laid.jpg`, `carter_laid.jpg` and `investigator_laid.jpg` hold the same colours once more for the hundredth or two of those
+three bodies that wears them wrongly in the generator's own layout. What the generator did not make of the investigator (gloves, linings, strap, satchel, holster, brass and iron) is painted by
 `tools/player/body/surface.py`, from the colours of that same picture.
 
 | files | who | Tripo task | Tripo model |
 |---|---|---|---|
-| `investigator.s7m`, `textures/investigator.jpg` | the investigator (the companion of a game for two wears the same body, in other colours) | 01a26b45-e255-7d02-88a7-6fa0e26fa957 | 01a26b47-0963-70ab-9435-ed550631508c |
+| `investigator.s7m`, `textures/investigator.jpg`, `textures/investigator_laid.jpg` | the investigator (the companion of a game for two wears the same body, in other colours) | 01a26b45-e255-7d02-88a7-6fa0e26fa957 | 01a26b47-0963-70ab-9435-ed550631508c |
 | `peaslee.s7m`, `textures/peaslee.jpg` | Wingate Peaslee | 01a26b51-7ee1-7a53-9691-ae44d166f624 | 01a26b52-632a-7d3c-99ba-275bfd4535d9 |
 | `gilman.s7m`, `textures/gilman.jpg` | Walter Gilman | 01a26b4e-77de-797e-ac7a-a9776ad18e07 | 01a26b4f-78f7-7e7f-b4a8-1c64e88a222e |
 | `morgan.s7m`, `textures/morgan.jpg` | Dr. Francis Morgan (and the Trader by the Lamps) | 01a26b52-ac1a-79cf-8792-23f448d89f0f | 01a26b53-93cd-7016-913e-acb574703d6c |

@@ -6,6 +6,10 @@ the page brought to the sheet's black, a faint wet sheen kept on the folds' crow
 are laid again at their anchors, in their curved row, large enough to read from a distance and faintly aglow (the sheet's "faint pale
 wet sheen; eldritch glow if ever added": invented, fitting), so the collapse never loses them; the maw's slit is darkened from corner to
 corner round the blunt front, and its fangs (thousand_young_maw) are a stained ivory.
+
+Since 2026-12-28 it wears the generator's own picture, and the spots on its brow are that picture's (mends/thousand_young.py,
+thousand_young_wear.py). Of this page only the fangs are seen; the rest is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations

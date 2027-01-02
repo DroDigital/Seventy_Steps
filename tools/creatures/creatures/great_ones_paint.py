@@ -3,6 +3,10 @@ The Great One's page (docs/creature_models/great_ones.md). Tripo's own textures 
 was drawn from, and brought to one god's colours: a skin of "carved and polished" stone, pale grey with a warm cast; a gown and a mantle of
 pale vapour with dusk in their folds (the sprite's violet-grey), a faint dull gold at its hem, its neck and its girdle; an ochre sash (the
 sprite's); long dark hair; the crown and the halo's ring old gold with no light of their own; the long narrow eyes dark.
+
+Since 2026-12-28 it wears the generator's own pictures (great_ones_wear.py), and what makes one god of them is done there
+(mends/great_ones.py). Of this page only the inside of the mouth is seen; the rest is only what build.py lays on the undressed model, and
+wear.py takes off again.
 """
 
 from __future__ import annotations

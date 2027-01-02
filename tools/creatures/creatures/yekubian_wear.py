@@ -17,6 +17,8 @@ from wear_bodies import Body
 from wear_laid import laid_by, original
 from wear_set import by_place
 
+HANDMADE = tuple(f'cil{k}' for k in range(ring_.CILS))  # the fringe, in its painter's colours: beside the wet white of the disc it was dyed paper white
+
 
 def _arm(s, upper):
     """One joint of the arm made, as the arm `s` wears it: the hand drawn larger than the arm it is on."""

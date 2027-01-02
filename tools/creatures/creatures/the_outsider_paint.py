@@ -8,6 +8,9 @@ sheet's grey-green (tripo_paint.kin: the flesh more than the cloth), the bone Tr
 teeth, the knuckles) kept a yellow-white, the pale skull's light held in so that it does not read as a lamp under the moon; the eyes
 glassy and pale, deep in dark sockets, with nothing behind them; shaded by its occlusion. The whole page is brought to the frames' own
 mean (`MATTER`, what its realm tone is measured on). Nothing keeps its own light.
+
+Since 2026-12-28 it wears the generator's own picture (wear.py) as it came, the bone a pale yellow and the cloth a slate grey, and of
+this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

@@ -6,6 +6,9 @@ sides, the cape's lining and the cape where the mask hides it are the same silk,
 darker where they lie within. The folds the collapse took off the skin are painted back as the light from above would leave them. The
 flute, Tripo's yellowed ivory, and the bare paw, the slipped body's own hide, "greyish-white", are laid by the second body's numbers
 (high_priest_eldritch_paint.py): both are its own from the change on. No glow.
+
+Since 2026-12-28 he wears the generator's own pictures (high_priest_wear.py), the silk no generator made from where its figures were
+borrowed here, and of this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

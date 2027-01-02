@@ -9,6 +9,8 @@ import keziah_mason_held as held
 from wear_bodies import Body, whole
 from wear_set import on_mesh
 
+HANDMADE = ('knife', 'bowl')  # “a gleaming, grotesque-hafted knife” and a “pale metal bowl”: metal and a dark haft, not to go with the hands that hold them
+
 
 def laid(mod, sk):
     made = held.made()

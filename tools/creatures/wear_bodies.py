@@ -85,7 +85,7 @@ ANEW = {
     'wilbur_whateley': ('wilbur_whateley_feeler', 'wilbur_whateley_leg'),
     'yeb': ('yeb_skirt', 'yeb_tendril'),
     'yithian': ('yithian_claw', 'yithian_feeler', 'yithian_flower', 'yithian_limb3', 'yithian_trumpet', 'yithian_weapon'),
-    'yithian_archivist': ('eryx_tube', 'hastur_clasp', 'yithian_claw', 'yithian_feeler', 'yithian_flower', 'yithian_limb3', 'yithian_trumpet'),
+    'yithian_archivist': ('yithian_claw', 'yithian_feeler', 'yithian_flower', 'yithian_limb3', 'yithian_trumpet'),
     'zann_window_thing': ('zann_bow', 'zann_casement', 'zann_sheet', 'zann_shutter', 'zann_viol'),
     'zkauba': ('zkauba_arm', 'zkauba_claw', 'zkauba_hand', 'zkauba_key', 'zkauba_mitten'),
     'zkauba_eldritch': ('zkauba_arm', 'zkauba_claw', 'zkauba_hand', 'zkauba_key'),

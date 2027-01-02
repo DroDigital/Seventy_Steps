@@ -9,6 +9,10 @@ and what stands on it (whisperer_table.py), made by hand, are dressed by place i
 "the box with the vacuum tubes and sounding-board" with the glass bulbs of Nyarlathotep's instrument and the belly of Erich Zann's viol,
 "the one with the metal disc on top" with the face of Zkauba's clock, the cylinder in the metal of Hastur's clasp, gone a cold grey with a
 faint violet cast, its sockets dark, the table in the boards of Zann's shutters, stained; the cords black. No light of its own anywhere (decided 9).
+
+Since 2026-12-28 the man and his chair wear the generator's own picture (mends/whisperer.py), and of what is said of them here nothing is seen. Of
+this page the table and what stands on it are worn (whisperer_wear.py); the rest is only what build.py lays on the undressed model, and wear.py
+takes off again.
 """
 
 from __future__ import annotations

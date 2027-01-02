@@ -13,7 +13,7 @@ EYES = ((0.0276, 0.896, 0.182), (-0.0276, 0.896, 0.182))  # the two sockets (the
 
 
 def _beast(p):
-    """Eyes “of a deep jetty black, in hideous contrast to the snow-white hair and skin” (The Beast in the Cave). It came the blue-grey of slate where the
+    """Eyes “deep, jetty black, in hideous contrast to the snow-white hair and flesh” (The Beast in the Cave). It came the blue-grey of slate where the
     generator's own light did not fall on it, and what leans to blue the game's light holds down: the blue is taken out, and where the body as a whole lies
     between its shadows and its gleams it comes nearer to white, every fold and lock as deep in it as it was; the shadows keep a breath of the cold.
     The eyes stay as they are."""

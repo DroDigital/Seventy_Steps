@@ -4,6 +4,10 @@ The zoog's page (docs/creature_models/zoog.md): the texture Tripo AI painted on 
 highlights are held, so that nothing on the body comes near the eyes' value ("weird eyes" seen "long before one can discern their small, slippery brown
 outlines"). Put right by those words: the hide goes a little toward a wet dark brown, for Tripo's back leans to violet, and the throat is a paler one
 (the sheet), less orange. The eyes keep Tripo's iris and dark slit, laid on a full amber, the brightest paint on the page. No eye light (the sheet).
+
+Since 2026-12-28 it wears the generator's own picture (mends/zoog.py), its eyes lit a little as they came (zoog_wear.py). Of this page only the rump is
+seen, where the lizard's tail was; the rest is only what build.py lays on the undressed model, and wear.py takes off again. The light its eyes have had
+since 2027-01-01 is the game's (docs/EYES.md).
 """
 
 from __future__ import annotations

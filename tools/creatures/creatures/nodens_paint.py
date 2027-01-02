@@ -11,6 +11,9 @@ first page, the same day, had them evened out, and he was one flat grey). What i
 Two things are laid on that: the "weedy locks" are wetter and greener toward their ends (a stain that lets the hank's own strands through), and the
 "golden flames", which are lit of themselves. One lock, one flame and one dolphin have a place on the page (nodens_whole.twins): each is painted by
 where it is on itself, not where it hangs.
+
+Since 2026-12-28 he wears the generator's own pictures (nodens_wear.py), and the cast, the one hoary white and the locks' weed are done on those
+(mends/nodens.py). Of this page only the flames are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

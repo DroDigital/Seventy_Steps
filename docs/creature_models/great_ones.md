@@ -300,7 +300,7 @@ effects; the change of phase and its end. (The dark blocks behind are the arena'
 
 ![A Great One in the running game](great_ones_game.png)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
@@ -313,3 +313,21 @@ Of its 11 blows (each phase's taken apart), 8 were quicker than a body of 4.2 m 
 51 (was 41).
 
 Heard: the wind of their cloud, their howl, and stone feet that come down as one.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`great_ones_1792` (1792 px), `great_ones_head_704` (704 px),
+`great_ones_legs_1664` (1664 px), `great_ones_mantle`, `great_ones_sash_1216` (1216 px), `great_ones_crown_384` (384 px), `great_ones_halo_320` (320 px); 2048
+px a side where nothing else is said), on one sheet of 3840 × 3992: 355 texels to the metre where the baked page had 142. The few triangles that no cut could
+put right, 14 % of its surface, wear a picture sampled anew from the originals' own colours (`great_ones_laid.jpg`). Cut along the pictures' islands, its
+three levels have 27,525 / 14,104 / 6,350 triangles (they had 13,510 / 6,799 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,016
+kB (was 2,767). Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/great_ones.py`): Her gown is "pale
+grey-white, going to a dusk violet at its hem", as the vapours are they dance in (docs/creature_models/great_ones.md): it came brown there with dust. Its
+border, "a faint dull gold", was gold before and grey behind: it is gold all round. Her arms and her breast are of the face's stone. Its hair is "all but
+black"; it came grey behind. The skin is "pale grey like stone with a warm cast": the left half of the face came in a blue shade, half as light as the other,
+and the rest so white that by a lantern nothing of the face was left but its eyes. And it has "straight severe brows", which were carved and had no colour:
+"stern and terrible shone that face". Her feet are of the same stone as her hands: they came whiter. The sash's two hanging ends were cut from the mantle's
+cloth; they are of the girdle's dull gold.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.

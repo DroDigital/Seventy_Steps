@@ -4,6 +4,9 @@ that piece was laid (tripo_colours.py) and evened, not repainted: a wet grey hid
 warted yellow globe with "three great dark eyes", red trumpets veined to their throats, violet-grey flowers on pale stalks, greenish feelers beaded
 with pale points, black horn nippers with worn teeth, and a weapon of riveted iron and brass. Laid over them: a little more of the hide's sheen, for one
 light at night shows less of it; the fringe's grey "rubbery" stuff; what a lamp must not burn; and two small lights, a wet point in each eye and a glint in the lens.
+
+Since 2026-12-28 it wears the generator's own pictures (yithian_wear.py), which have the sheen too (mends/yithian.py). Of this page only the small blue light
+in the weapon's glass is laid; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

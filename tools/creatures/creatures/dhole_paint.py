@@ -3,6 +3,9 @@ The bhole's page (docs/creature_models/dhole.md): Tripo's own skin, found again 
 (it was painted lit from one side, and the ring's underside nearly black) and only its fine folds kept, over what the tale and the sheet
 have: "bleached, viscous", a dead grey-white, a faint yellow in the folds, a little of the vale's grey dust where it lies along the ground,
 wet lights drawn out along its back, and inside the mouth a pale bruised grey that goes dark with the depth. Nothing pink, no glow.
+
+Since 2026-12-28 it wears the generator's own picture (dhole_wear.py, mends/dhole.py), and of this page nothing is seen: it is only what
+build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

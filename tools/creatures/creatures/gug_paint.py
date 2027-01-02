@@ -4,6 +4,9 @@ The gug's page (docs/creature_models/gug.md): the textures Tripo AI painted on t
 grey-pink, the bare skin about the eyes a dark grey, the slit's inside a dark wet red. Where the ape's head was cut away there was no fur to
 find: there the back's own is laid. The talons are horn-yellow, darker at their roots, the fangs a dirtier yellow, the eyes a wet pink with
 a black pupil. The stone is painted here: grey rock, pale lichen at its crown, dark earth on its foot. Nothing glows.
+
+Since 2026-12-28 it wears the generator's own pictures (gug_wear.py, mends/gug.py). Of this page only the eyes, with the dark skin about
+them, and the stone are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

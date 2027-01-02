@@ -8,6 +8,10 @@ No glow but the wet of the eye.
 
 A texel here is near two centimetres, wider than the paint's own specks, so each reads the mean of the few places about it; and the light
 Tripo painted in, from the body's left, is evened between its two sides, for the game lights it.
+
+Since 2026-12-28 it wears the generator's own pictures (gnorri_wear.py, mends/gnorri.py), which have the eyes too. Of this page the inside of
+the mouth, the skin between the two sides of the jaw and the block of stone are seen; the rest is only what build.py lays on the undressed
+model, and wear.py takes off again.
 """
 
 from __future__ import annotations

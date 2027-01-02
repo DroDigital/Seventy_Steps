@@ -6,6 +6,9 @@ and the tail wear that same texture, read off the torso's back for their upper s
 along the spine (mirrored back and forth so it never jumps). Down the front of the trunk the torso's own plates run on, whole, as they are
 seen from straight ahead, past where the torso was cut off and into the coil (`_plates`). What is painted of the wings is the a4's, which
 they wear. The rattle a dry horn ringed darker, the forked tongue near black.
+
+Since 2026-12-28 the torso and the wings wear those pictures themselves (yig_wear.py). Of this page the coil, the tail, the rattle, the
+tongue and the plates at his waist are seen; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

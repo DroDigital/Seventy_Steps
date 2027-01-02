@@ -3,7 +3,10 @@ The night-gaunt's page (docs/creature_models/night_gaunt.md, "Page and paint"): 
 (tripo_page.py; the author, 2026-12-24): its own cold blue-black, folds, ribs, horns, webs and the oily lights that slide along its limbs ("smooth, oily,
 whale-like surfaces"). It is laid dark ("shocking and uncouth black"), its painted-in light evened, so that only the moon and the lantern light it. Put
 right for the tale's sake: the webs keep a violet-black in their middles, where the light would come through them, and the blank where a face ought to
-be is given no feature at all, the generator's included ("no faces at all, but only a suggestive blankness where a face ought to be").
+be is given no feature at all, the generator's included ("no faces at all ... but only a suggestive blankness where a face ought to be").
+
+Since 2026-12-28 it wears the generator's own picture (mends/night_gaunt.py), where the blank of its face is made, and of this page nothing is seen: it
+is only what build.py lays on the undressed model, and wear.py takes off again. The webs are blue-black, as they came.
 """
 
 from __future__ import annotations

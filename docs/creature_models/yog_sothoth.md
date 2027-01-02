@@ -1,6 +1,6 @@
 # 80. Yog-Sothoth
 
-[Phase 20 attack review](../CREATURE_REVIEWS.md#80-yog-sothoth) · `yog_sothoth` · horror · design for review
+[Phase 20 attack review](../CREATURE_REVIEWS.md#80-yog-sothoth) · `yog_sothoth` · horror · built (Phase 20d)
 
 One sentence in all the tales describes him. In [The Horror in the
 Museum](https://www.hplovecraft.com/writings/texts/fiction/hm.aspx) a frightened man almost sees “the shocking form of
@@ -76,7 +76,8 @@ in the same tale as the Gate.
 
 ## Page and paint
 
-None to paint but a small ramp for the film (256 × 16). 20,000 / 9,000 / 4,000 triangles. The colours above; never the
+Next to none: a page of 256 px holds the dark clear stuff behind the film, and the film and its ramp are the shader's. He was left so when
+the other creatures were given their generators' own pictures (2026-12-28), for no generator made him. The colours above; never the
 pure cyan and magenta of a bubble, and never brighter than the arena’s own lights but in the ray and the burst.
 
 ## Reference synthesis (2026-12-23)
@@ -108,8 +109,8 @@ Looked for on two sites with six queries: 550 results, 376 kept to look through.
   iridescent globes”; left out.
 - **What makes it frightening.** They are only bubbles. You are in all of them, and in one of them you are lying down.
 
-Nothing is asked of Tripo for Yog-Sothoth: the globes, their film and what is seen in them are made in code (nothing is
-built until the author has decided).
+Nothing is asked of Tripo for Yog-Sothoth: the globes, their film and what is seen in them are made in code (nothing was
+built until the author had decided).
 
 ## Tripo
 

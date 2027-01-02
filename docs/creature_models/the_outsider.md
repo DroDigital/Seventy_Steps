@@ -48,7 +48,7 @@ jacket, chest, head, jaw, each arm, forearm and hand, each thigh, shin and foot.
 `clawL`, `clawR` (the first finger's tip, what a raking paw strikes with), `kneeL`, `kneeR` (what the topple lands on). Nothing is
 severed: its death is the mirror's, and no blade parts it (`SEVER = {}`).
 
-**Its page** (512 px, painted in code, `the_outsider_paint.py`), brought to the frames' own mean. Nothing keeps its own light.
+**Its picture** is the generator's own (the last section). Nothing keeps its own light; its eyes give back what falls on them, pale (`src/data/eyeLights.ts`).
 
 **The budget**: a horror's, its headroom used (Phase 6b, 2026-12-05): 13,952 / 6,800 / 3,000 triangles (14,000 asked); the jacket's skirts are 144 of the first, made by hand.
 
@@ -231,7 +231,21 @@ the knee behind and mid-shin before, not above the ankles; its shoes are open at
 moon beside its bright sprite, and its face only close up; the page uses 34% of its area (Tripo's charts are many and small); the file
 is 14% larger than the clay body's (18% gzipped).
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
-better, for its highlights, and it was put back as it was. Leave it so.
+better, for its highlights, and it was put back as it was. Leave it so. (It was so until 2026-12-28.)
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`the_outsider`, 2048 px a side), on one sheet of 2048 × 2096: 914
+texels to the metre where the baked page had 321. The few triangles that no cut could put right, 0.7 % of its surface, wear a picture sampled anew from the
+original's own colours (`the_outsider_laid.jpg`). Cut along the picture's islands, its three levels have 23,442 / 8,968 / 3,962 triangles (they had 14,000 /
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,438 kB (was 1,941).
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Its painter lays nothing on it. The ribs, the brow and the hands are the picture's pale yellowish bone, no longer held down; the jacket is a slate grey, browner
+and greener behind. Since 2027-01-02 its flesh is the sheet's grey-green: raw red and rose had shown at the throat, the forearms, the thighs and the knees, as on
+one dead an hour. The skull has a breath of the same and a little less light, its gleams left: so white, it was seen by the moon before the man was. The eyes are the picture's own, grey in dark sockets: "the glassy orbs" are told by the light they give back.

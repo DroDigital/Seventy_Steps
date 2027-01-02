@@ -14,6 +14,7 @@ from wear_retouch import ramp
 
 HIDE = (150, 142, 131)  # "grey", and warm: the trunk's own where no blue light was painted on it
 GREY = (146, 143, 139)  # and as it is seen from a step off, folds and all: what the arms and the snout are to be beside it
+WOOD = (46, 43, 38)  # his clock's own front
 EYES = (0.226, 0.607, 0.20), (-0.113, 0.609, 0.24)  # (as generated it looks a little to its left)
 
 
@@ -100,6 +101,20 @@ def _mitten(p):
     p.dye((238, 230, 210), 0.8)
 
 
+def _clock(p):
+    """The “coffin-shaped clock” (docs/creature_models/zkauba.md) was asked for in “thick dark almost black wood with thin worn mouldings along every edge”, and only
+    its front and back came so: its flanks were lit by the same blue lamp as his trunk, and stood beside them like sheets of zinc. They take the front's colour
+    and its darkness, what is finer than a board left as it was and a little stronger; the disc and the iron ring are not touched."""
+    q, n = p.at
+    metal = np.maximum(ramp(0.066, 0.070, q[..., 2]) * ramp(0.55, 0.57, q[..., 1]), ramp(-0.070, -0.074, q[..., 2]) * ramp(0.55, 0.57, q[..., 1]) * ramp(0.06, 0.05, np.abs(q[..., 0])))
+    flank = ramp(0.35, 0.60, np.maximum(np.abs(n[..., 0]), np.abs(n[..., 1]))) * (1.0 - metal)
+    came = p.L.copy()
+    p.evened(0.285, 1.0, flank, wide=0.05)
+    mean = np.where(came > 0.02, 0.285 * came / np.maximum(p.L, 1e-3), came)  # (what the light about each place was)
+    p.L = np.clip(p.L * (1.0 + 0.3 * flank * np.clip(came / np.maximum(mean, 1e-3) - 1.0, -0.5, 0.8)), 0.04, 0.9)
+    p.dye(WOOD, 0.9, flank)
+
+
 MENDED = {'zkauba_trunk': _trunk, 'zkauba_arm': _arm, 'zkauba_head': _head, 'zkauba_snout': _snout, 'zkauba_hidden': _hidden, 'zkauba_clothes': _clothes,
-          'zkauba_mitten': _mitten, 'zkauba_key': _key}
+          'zkauba_mitten': _mitten, 'zkauba_key': _key, 'zkauba_clock': _clock}
 COPIES = {'zkauba_hidden': 'zkauba_head'}

@@ -62,7 +62,7 @@ def _hide(p):
 
 
 def _fin(p):
-    """The web of the fin is "a thin yellow-green between dark spines" (docs/creature_models/bokrug.md); it came the dark teal of deep water, and as good as
+    """The web of the fin is "yellow-green between pale green spines" (docs/creature_models/bokrug.md); it came the dark teal of deep water, and as good as
     black in the game. The spines go a breath toward the hide they grow out of."""
     a, b = (gaussian_filter(p.ab[..., k], 7) for k in (0, 1))
     teal = ramp(133.0, 152.0, np.degrees(np.arctan2(b, a)) % 360.0)

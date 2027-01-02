@@ -3,6 +3,10 @@ The archivist's page (docs/creature_models/yithian_archivist.md): his hide, glob
 what he carries wears the colours Tripo AI gave each piece where it was first made, its highlights left in: the satchels and their straps the brown
 leather of Simon Orne's; the cases grey steel, cooled to a "rustless metal of greyish hue" and "decorated with mathematical designs"; the machine's rods
 and wheels old bronze, and its glass silver, "circular and convex", with the sky in the top of it and the ground in the bottom.
+
+Since 2026-12-28 he wears the generator's own pictures, what he carries copies of them made for him (yithian_archivist_wear.py,
+mends/yithian_archivist.py). Of this page only a small light in the convex glass is laid; the rest is only what build.py lays on the undressed model, and
+wear.py takes off again.
 """
 
 from __future__ import annotations

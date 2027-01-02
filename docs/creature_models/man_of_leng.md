@@ -1,6 +1,6 @@
 # 54. Man of Leng
 
-[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `man_of_leng` · lesser · `skirmisher` · design for review
+[Phase 16 review](../CREATURE_REVIEWS.md#phase-16-decisions) · `man_of_leng` · lesser · `skirmisher` · built (Phase 16a, 2026-12-21)
 
 [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx): “The mouths of the men who
 came from it to trade were too wide, and the way their turbans were humped up in two points above their foreheads was in
@@ -62,7 +62,8 @@ evil dance made a blow. The High Priest’s summons are this body; they must rea
 ## Page and paint
 
 On the 256 px page give the turban and robe one dull dark cloth with a rust edge, the skin grey, the mouth a long dark
-line from cheek to cheek. The spear iron is dark grey; its tip takes the torch’s orange only as reflected light.
+line from cheek to cheek. The spear iron is dark grey; its tip takes the torch’s orange only as reflected light. (The plan; what
+he wears is told in the last section.)
 
 Draft Tripo prompt for the man of Leng
 
@@ -72,7 +73,7 @@ Draft Tripo prompt for the man of Leng
 >
 > Parts: one iron spear with a long narrow point; one short wooden torch with a wrapped head.
 
-## Built (Phase 16a, 2026-12-21)
+## Built (Phase 16a, 2026-12-21; the triangles and the page overtaken by the last section)
 
 Built and drawn under `?models` and `?spawn=man_of_leng`: the standard budget (5,000 / 2,500 / 1,148 triangles, 256 px page),
 47 bones, 19 clips. The Tripo HD worker below (tall and lean, the wide mouth, the turban's two closed humps, the short black
@@ -143,7 +144,27 @@ Negative prompt: `flame, fire, glowing, metal cage, lantern, hand, person, stand
   empty fist raised, the new spear grown in it)
 - [man_of_leng_dance_3.png](man_of_leng_dance_3.png) (`leng_dance_3` 20, 31, 37, 45: the crouch, the leap, the stamp, held)
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`man_of_leng`, `man_of_leng_spear_640` (640 px),
+`man_of_leng_torch_512` (512 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 2688: 829 texels to the metre where the baked page had
+69. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the originals' own colours (`man_of_leng_laid.jpg`).
+Cut along the pictures' islands, its three levels have 11,705 / 5,618 / 2,864 triangles (they had 5,000 / 2,500 / 1,148); shape, bones, clips and hurt shapes
+are as they were. The file is 1,017 kB (was 461). What no generator made of it, 1 % of its surface, is painted by its painter, at the new grain and in the
+colours of what it joins.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+The painter makes only the embers in the torch's wrapped head, orange and lit of themselves, which smoulder whatever light there is. Body, spear and haft are
+the generator's: the robe and the turban one dull dark grey, the robe edged in rust, the arms grey, the face a warmer tan. The spear's iron is no longer
+darkened. No eye light is given to him in `src/data/eyeLights.ts`; the white points in his eyes are the picture's.
+
+Since 2027-01-02 the turban's own cloth lies closed over both its humps, which had come as dark hollows in brown rims. The mouth was made open, a small black
+hole; the picture draws each corner of it on by half into the cheek, and a line from cheek to cheek, tried too, looked like a cut and was left. Seen and left: by the lantern his face is duller than the old page had it. There is a small dark scratch low on the
+robe's back.

@@ -3,6 +3,9 @@ The page of one of the Ancient Ones (docs/creature_models/ancient_ones.md, Phase
 piece was laid (shells.py `coloured`; the author's rule, docs/DECISIONS.md 2026-12-24), the light it painted in taken out and the pieces brought to one
 look: cloth like old linen in shadow, stone darker and greener, the mitre's uncertain colours that meet along no line, a carven head on a sceptre gone
 dark. Laid over that, only what the tale asks: in the hood there is nothing, and it is dark; the hem has lain on wet stone. Nothing on it glows.
+
+Since 2026-12-28 they wear the generator's own pictures (ancient_ones_wear.py, mends/ancient_ones.py), and of this page nothing is seen but the veils':
+the dark in the hood and the damp of the hem went with it, and what makes the pieces one is done on the pictures.
 """
 
 from __future__ import annotations

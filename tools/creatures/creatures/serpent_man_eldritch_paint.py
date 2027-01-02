@@ -4,6 +4,10 @@ the body, the tail and the cloth's hanging end each where it came from. Over it 
 back's (they were painted for another place on it), the pale plates of the throat and the breast run on down under the cloth and all along the tail, as a
 serpent's do (they are the breast's own plates, laid again and again: `plates`); the two sides of the muzzle brought together; the inside of the mouth the
 cut opened; and in Tripo's amber eyes a serpent's upright pupil. His left is +x, he faces +z; metres.
+
+Since 2026-12-28 he wears the generator's own pictures (serpent_man_eldritch_wear.py, mends/serpent_man_eldritch.py), the tail its own great scales and
+belly. Of this page the tongue, the inside of the mouth, the eyes and the cloth at the small of his back are seen; the rest is only what build.py lays on
+the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

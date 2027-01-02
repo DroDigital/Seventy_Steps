@@ -5,6 +5,10 @@ was a greyish-green, though they had white bellies"), but for the reds of the gi
 on its left only and a red crest down the back of the head: the right frill takes the left's colours (the body is near symmetric), and the
 crest is brought to the hide's grey-green with the rest ("the ridges of their backs were scaly"; no fin). Tripo painted the eyes as white
 balls: they are filmed over a dead grey-white, no pupil, as the pair's ("prodigious bulging eyes that never closed"), with a wet light.
+
+Since 2026-12-28 it wears the generator's own picture (mends/deep_one.py, where its greyish-green and its white belly are dyed), its eyes
+with it (deep_one_wear.py), and of this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off
+again.
 """
 
 from __future__ import annotations

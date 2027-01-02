@@ -5,6 +5,10 @@ trunk's mouth dark red"). The heap's light and dark are what Tripo AI painted in
 pale, the other blue) taken out; its cracks are laid on afresh, at a size the page can hold. The tentacles' scales and suckers and the
 trunk's rings and band of scales are set out by their own places on the limb, so that each keeps its shape at any girth; its lip and
 throat are those Tripo AI made. No glow: only the eyeballs keep a wet sheen in the dark.
+
+Since 2026-12-28 it wears the generator's own pictures (ghatanothoa_wear.py, mends/ghatanothoa.py). Of this page what was made by hand
+is seen: the eyeballs with their bars, the lids, and the trunk's lip, throat and teeth; the rest is only what build.py lays on the
+undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

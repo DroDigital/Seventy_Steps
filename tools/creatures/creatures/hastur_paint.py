@@ -4,6 +4,10 @@ Hastur's page (docs/creature_models/hastur.md, Phase 18c). The skin Tripo AI pai
 its edge, with stains of sea green, rose and violet in the folds and on the inner cloth, "the fantastic colours of his tattered mantle"; hands
 grey-black; a face white as chalk with nothing in its eyes; the dark in the hood; and a black clasp with the game's own Yellow Sign on it in gold,
 three arms curling out of one heart (render/shotShapesWork.ts, `sign`). Only the light at the end of the way down is lit of itself.
+
+Since 2026-12-28 he wears the generator's own pictures (hastur_wear.py), and the stains, the face's sockets and the Sign are drawn on those
+(mends/hastur.py). Of this page only the dark in the hood and the light within the mantle are seen; the rest is only what build.py lays on the undressed
+model, and wear.py takes off again.
 """
 
 from __future__ import annotations

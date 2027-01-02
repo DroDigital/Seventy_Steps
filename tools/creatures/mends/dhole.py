@@ -16,6 +16,7 @@ LIES = np.array([0.56, 0.37, 0.27, 0.25, 0.33, 0.53, 0.75, 0.85, 0.86, 0.84, 0.8
 STANDS = np.array([0.46, 0.42, 0.44, 0.58, 0.70, 0.78, 0.76, 0.75, 0.76, 0.72, 0.65, 0.57])  # and how light the column is that goes on from it
 LINE = np.array([(0.218, 0.053), (0.311, 0.079), (0.406, 0.092), (0.502, 0.099), (0.596, 0.122), (0.681, 0.167), (0.755, 0.230), (0.807, 0.310), (0.845, 0.399),
                  (0.888, 0.486), (0.937, 0.577)])  # the middle of the column from its foot to its mouth: up and ahead, the body one high
+HEM = (0.283, 0.022)  # the height of the torn edge about the column's foot, where it came out of the ring, and how far from it there is any of it
 STREAKS = (-37.0, 34.0)  # where the wet lies on it: degrees round from the middle of its back
 GLEAM = 0.965
 
@@ -23,7 +24,7 @@ GLEAM = 0.965
 def _dhole(p):
     """“a bleached, viscous end” (Through the Gates of the Silver Key). The end of the ring, which rises here off the ground and goes over into the column,
     came with the shadow and the blue of what lies on the ground: it is as light round about as the column is, and as cream. The rest lies, and keeps its
-    shade."""
+    shade. Where the column came up out of the ring its skin ended in a torn hem: it is grown smooth, and is as light there as what it goes on from."""
     x, y, z = np.moveaxis(p.at[0] * HIGH, -1, 0)
     out, up = np.hypot(x, z) - RING[0], y - RING[1]
     degrees = np.degrees(np.arctan2(x, z)) % 360.0
@@ -33,7 +34,17 @@ def _dhole(p):
     lies, stands = (np.interp(about, wrapped, np.concatenate([v[-1:], v, v[:1]])) for v in (LIES, STANDS))
     p.light(stands / lies, rises)
     p.dye((214, 203, 184), 0.8, rises)
-    _wet(p, np.hypot(out, up) > THICK + 0.06, degrees)
+    column = np.hypot(out, up) > THICK + 0.06
+    _mended_foot(p, column)
+    _wet(p, column, degrees)
+
+
+def _mended_foot(p, column):
+    q = p.at[0]
+    back = column * ramp(0.060, -0.020, q[..., 2])
+    hem = back * ramp(HEM[1], HEM[1] * 0.55, np.abs(q[..., 1] - HEM[0]))
+    p.healed(hem, lambda at, way: (at + np.array([0.0, 0.085, 0.0], np.float32), way), fine=0.010, broad=0.008)
+    p.evened(0.73, 0.75, back * ramp(0.37, 0.31, q[..., 1]), wide=0.05, most=1.8)
 
 
 def _wet(p, column, degrees):

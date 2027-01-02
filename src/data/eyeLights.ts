@@ -43,7 +43,7 @@ const FISH: Rgb = [0.78, 0.86, 0.7]; // a fish's eye in a lamp: pale, a breath o
 /** By the creature's sprite key (`id` or `id#variant`), or by its id for every form of it. */
 export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
   ghoul: { kind: 'burn', rgb: [0.95, 0.16, 0.07], size: 0.02 }, // "glaring red eyes" (Pickman's Model)
-  the_hound: { kind: 'burn', rgb: [0.42, 1, 0.5], size: 0.02, power: 1.1 }, // "leering and staring sentiently ... with phosphorescent sockets" (The Hound)
+  the_hound: { kind: 'burn', rgb: [0.42, 1, 0.5], size: 0.02, power: 1.1 }, // "leering sentiently at me with phosphorescent sockets" (The Hound)
   martense_degenerate: { kind: 'shine', rgb: [0.55, 0.33, 0.12], right: [0.3, 0.55, 0.95], size: 0.018, power: 1.25, own: 0.22 }, // "one eye was blue, the other brown"; "two daemoniac reflections of my expiring lamp ... glowing with a baneful and unmistakable effulgence" (The Lurking Fear)
   deep_one: { kind: 'shine', rgb: FISH, size: 0.03, power: 0.6, own: 0.5, lidless: true }, // "prodigious bulging eyes that never closed" (The Shadow over Innsmouth)
   innsmouth_hybrid: { kind: 'shine', rgb: FISH, size: 0.015, own: 0.12, lidless: true }, // "bulging, watery-blue eyes that seemed never to wink"

@@ -280,6 +280,14 @@ class Worn:
         asked = _each(pictures, there.source, there.uv[:, None])[:, 0]
         off = np.abs(shown(on.source[few], uv[few]) - asked).mean(1)
         amiss = off > OFF
+        some = np.flatnonzero(amiss)  # (what runs across it, a brow or the rim of an eye, is not amiss: held place by place against what is due there)
+        if len(some):
+            at, way = (np.einsum('kc,tcd->tkd', WITHIN, v[few[some]]).reshape(-1, 3) for v in (pos, nrm))
+            due = self.laid.look(at, _unit(way), np.repeat(whose[few[some]], len(WITHIN)))
+            mine = np.einsum('kc,tcd->tkd', WITHIN, uv[few[some]]).reshape(-1, 2)
+            have = np.repeat(on.source[few[some]], len(WITHIN))
+            d = np.abs(_each(pictures, have, mine[:, None])[:, 0] - _each(pictures, np.maximum(due.source, 0), due.uv[:, None])[:, 0]).mean(1)
+            amiss[some] = np.where(due.source >= 0, d, 0.0).reshape(len(some), -1).mean(1) > OFF
         few, there, asked, off = few[amiss], there[amiss], asked[amiss], off[amiss]
         if not len(few):
             return

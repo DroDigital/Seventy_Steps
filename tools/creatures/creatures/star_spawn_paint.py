@@ -1,9 +1,12 @@
 """
-The star-spawn's page (docs/creature_models/star_spawn.md: "Grey-green, darker and wetter along the ridges of the mantle; the pale stripe
-down the crown; the undersides, suckers and feelers cream to ochre; the eyes amber with a black bar, unlit"). The hide is the texture
+The star-spawn's page (docs/creature_models/star_spawn.md: "One green all over, wet in every fold; the cream stripe down the crown;
+the arms’ undersides brown with cream suckers; the feelers cream to ochre; the eyes amber with a black bar, unlit"). The hide is the texture
 Tripo AI painted on the body it made and on the one arm, as they are worn (mends/star_spawn.py), found again on the skin: where an arm
 grows out of the body the one runs into the other. The feelers are of the arm's hide too, gone cream and ochre. The eyes and the beak are
 painted here, and the lids as the hide is. No glow: it is seen by what light there is.
+
+Since 2026-12-28 it wears those two pictures themselves (star_spawn_wear.py). Of this page what was made by hand is seen: the eyes, the
+beak, the edges of the lids and the feelers; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

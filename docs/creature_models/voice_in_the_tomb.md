@@ -102,4 +102,4 @@ page. `check.py voice_in_the_tomb`: clean.
 - A whole ribbon (stone, wire) still takes the shader's shimmer, under a centimetre.
 - How the dithered gases read on a real screen and in motion; whether a column of grey air is presence enough for a named horror
   at 25 m (it is slighter than the spectre there).
-- Its sprite (shown until the model is approved) is still the hooded figure.
+- Its sprite (seen now only with `?models=off`) is still the hooded figure.

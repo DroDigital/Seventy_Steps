@@ -34,7 +34,7 @@ def _sheen(q, n):
 
 
 def _cone(p):
-    """“enormous, iridescent cones”, “the great scaly, iridescent bulk” (The Shadow Out of Time). It came pale and grey on one side and dark and blue on the
+    """“enormous, iridescent cones”, “the scaly, rugose, iridescent bulk” (The Shadow Out of Time). It came pale and grey on one side and dark and blue on the
     other: one creature all round now, the blue shared out, and the petrol, the violet and the brass of its own folds on every side of it."""
     q, n = p.at
     much = np.ones(p.L.shape, np.float32)

@@ -7,6 +7,7 @@ smooth and streaked. There the plated hide of its own back is laid.
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 
 import deep_one_eldritch_shape as shape
@@ -17,11 +18,12 @@ from wear_source import Source
 AXIS = -0.10  # its trunk's middle lies this far back
 STRIP = 1.0, 1.50, 26.0, 110.0  # the strip: from this height to that, and between these degrees round from its belly to its side
 HIDE = 114.0, 179.0  # and between these the hide of its back that is laid there, drawn out to its width
-COVERS = (1.19, 1.50, 0.0), (1.0, 1.215, 0.20)  # from this height to that, with the hide so much higher up its back: lower down its back is its haunch's
+COVERS = (1.20, 1.50, 0.0), (1.0, 1.20, 0.20)  # from this height to that, with the hide so much higher up its back: lower down its back is its haunch's
 TRUNK = 'hips', 'spine', 'chest'
 OURS = 0.35  # what these bones hold less than this of is a limb's
 WHITE, EVEN = (0.22, -0.015), 24  # its belly: so light at least, and its red no more than so much under its green; evened over so many points
 CLOSE = 0.012  # metres from the hide laid there that the strip goes
+STEP, EASE = 0.01, 3.0  # metres between the heights the belly's edge is asked at, and over how many of them it is evened
 
 
 def _round(p):
@@ -43,21 +45,37 @@ def _bare(P, T, UV, some):
     return out
 
 
+def _edge(bare, turn, y):
+    """How many degrees round its white belly goes at each height: where the fewest of its points lie on the wrong side, and that evened. (Point by point the
+    belly and the hide laid beside it took turns along their border, in ragged islands.)"""
+    low, high, front, back = STRIP
+    heights, tries = np.arange(low, high + STEP, STEP), np.arange(front, 0.5 * (front + back), 1.0)
+    edge = []
+    for h in heights:
+        some = np.abs(y - h) < 2.0 * STEP
+        about, dark = turn[some, None], bare[some, None]
+        edge.append(tries[np.where(about > tries, ~dark, dark).sum(0).argmin()])
+    return lambda at: np.interp(at, heights, gaussian_filter1d(np.array(edge), EASE, mode='nearest'))
+
+
 def laid(mod, sk):
     body, w, *_ = shape.made()
     P, T, UV = body.P, body.T, body.UV.reshape(-1, 3, 2)
     low, high, front, back = STRIP
     turn, out = _round(P)
     ours = w[:, [sk.index(b) for b in TRUNK]].sum(1) > OURS
-    strip = ours & (P[:, 1] > low) & (P[:, 1] < high) & (np.abs(turn) > front) & (np.abs(turn) < back)
-    strip &= _bare(P, T, UV, np.flatnonzero(strip))
+    wide = ours & (P[:, 1] > low) & (P[:, 1] < high) & (np.abs(turn) > 0.5 * front) & (np.abs(turn) < back)
+    bare, strip = _bare(P, T, UV, np.flatnonzero(wide)), np.zeros(len(P), bool)
     points, tris, uvs = [], [], []
     for side in (1.0, -1.0):
-        flank = np.flatnonzero(strip & (turn * side > 0))
+        flank = np.flatnonzero(wide & (turn * side > 0))
+        edge = _edge(bare[flank], turn[flank] * side, P[flank, 1])
+        flank = flank[turn[flank] * side > edge(P[flank, 1])]
+        strip[flank] = True
         like = cKDTree(np.stack([np.radians(np.abs(turn[flank])) * 0.3, P[flank, 1]], 1))
         for bottom, top, up in COVERS:
             y, about = P[:, 1] - up, front + (turn * side - HIDE[0]) * (back - front) / (HIDE[1] - HIDE[0])
-            some = (ours & (y > bottom) & (y < top) & (about > front) & (about < back))[T].all(1)
+            some = (ours & (y > bottom) & (y < top) & (about > edge(y)) & (about < back))[T].all(1)
             which, faces = np.unique(T[some], return_inverse=True)
             at, y = np.radians(about[which]), y[which]
             far, near = like.query(np.stack([at * 0.3, y], 1), k=12, workers=-1)

@@ -6,6 +6,9 @@ The poppies are the tale's ("poppy-crowned"), Tripo's own dark red.
 
 The second page is the same man after "It is hideous to see wrinkles form and hair whiten almost before one's eyes": the same locks,
 beard and brows "snow-white", and "deep lines in the face"; nothing else differs, so that the page can turn as one looks (`TURN`).
+
+Since 2026-12-28 he wears the generator's own pictures (hypnos_wear.py), as light as they came; of the first page only the inside of his
+mouth is seen. What the second changes from the first is carried over to those pictures (wear_skins.py), and is a picture of its own.
 """
 
 from __future__ import annotations

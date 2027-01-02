@@ -2,7 +2,7 @@
 What is mended of the picture a generator made for a person before they wear it (dress.py, tools/player/body/dressed.py). Every picture is worn as it came,
 byte for byte, but for four with a fault of the generator's own that anyone would see: the weave of Nathaniel's coat runs out on its back and its sides and
 leaves pale smears, Kuranes's robe has a fold drawn black, Carter's hair is plum, and the investigator's boots are brown leather in front and grey behind, his
-belt nearly the grey of his coat. It is done on the picture itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
+belt nearly the grey of his coat, and his left side is lit blue, hat and all. It is done on the picture itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
 
     python3 -I tools/people/mend.py <name> [...] [--show out.png]      the body from behind and from the side, as the generator drew it and as it is mended
 """
@@ -71,6 +71,34 @@ BELT = np.array([[-3.142, 0.6325, 0.6093], [-2.44, 0.6350, 0.6112], [-1.75, 0.63
                  [0.40, 0.6290, 0.6069], [1.15, 0.6293, 0.6070], [1.95, 0.6300, 0.6075], [2.60, 0.6318, 0.6085], [3.142, 0.6325, 0.6093]])
 METAL = [(0.70, 1.02), (1.13, 1.38), (1.50, 1.85)]  # (from where to where its buckles and its keeper go)
 STUD = np.array([0.173, 0.6172])
+
+
+# The grey of his coat and his trousers on the side the generator lit as it is, and the felt of his hat, a quiet brown as it has always been in the game: as above.
+WOOL = np.array([-0.002, 0.032])
+FELT = np.array([0.024, 0.056])
+
+
+def dressed(p):
+    """The investigator: one light over all his cloth, and his leathers."""
+    cloth(p)
+    leathers(p)
+
+
+def cloth(p):
+    """The investigator's hat, coat and trousers, each of one colour all round. The generator lit his left side blue: half his hat, a shoulder, a pocket and a flank of the
+    skirt had come navy, and the rest grey. Only the tint is changed: how light and how dark each thread is stays."""
+    of = p.body | p.on
+    ok, y = lab(p.rgb[of]), p.at[of][:, 1]
+    L = np.maximum(ok[:, :1], 0.05)
+    tint = ok[:, 1:] / L
+    grey = ramp(0.030, 0.014, tint[:, 0])  # (skin, hair, scarf, leather and glove are redder than any of it)
+    blue = ramp(WOOL[1], WOOL[1] - 0.014, tint[:, 1])  # (and brass is yellower)
+    belt = ramp(0.598, 0.602, y) * ramp(0.645, 0.641, y)  # (its steel may be as cold as it is)
+    felt = ramp(0.902, 0.908, y) * ramp(0.075, 0.055, tint[:, 1])
+    want = np.where((felt > 0)[:, None], FELT, WOOL) * L
+    share = grey * np.where(felt > 0, felt, blue * (1 - belt))
+    ok[:, 1:] += (want - ok[:, 1:]) * share[:, None]
+    p.rgb[of] = shown(ok)
 
 
 def leathers(p):
@@ -188,7 +216,7 @@ def closed(p):
     p.rgb[of[:, 0], of[:, 1]] = np.clip(p.rgb[of[:, 0], of[:, 1]] * (1 + (lift - 1) * share)[:, None], 0, 255)
 
 
-MENDED = {'investigator': leathers, 'nathaniel': woven, 'kuranes': closed, 'carter': combed}
+MENDED = {'investigator': dressed, 'nathaniel': woven, 'kuranes': closed, 'carter': combed}
 
 
 def mended(name, P, T, UV, tex, picture):

@@ -11,6 +11,9 @@ mesh, shell by shell, and kept as light and dark: every wart, crease and band of
             dull green gold with a slit in it. Nothing on him is lit: the lights are the doom's, under the water
 
 The page turns from the one to the other as he wakes (bokrug.py `TURN`), from the jaws back.
+
+Since 2026-12-28 the god wears the generator's own pictures (bokrug_wear.py, mends/bokrug.py), and of `woken` only the eyes are seen, which the
+generator left blank. `base` is worn whole: it is cut out of those pictures' own light and dark, at their grain.
 """
 
 from __future__ import annotations

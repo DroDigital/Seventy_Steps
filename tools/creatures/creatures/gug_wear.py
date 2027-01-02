@@ -20,6 +20,7 @@ from wear_laid import laid_by, original
 from wear_set import Lacking, but_for
 from wear_source import Carried, Source
 
+HANDMADE = ('stone',)  # of the circles they “once reared”: its own grey rock, not to go with what is about it
 NEAR = 0.10  # metres past where a piece was cut that it is still laid
 ROOT, LONG = np.array([0.056, 0.212, 0.120]), 0.212  # the middle finger's own talon (gug_paw.py, `talon_line`): its root, its length, straight down
 STOUT = 1.18  # and how much stouter it was made
@@ -46,9 +47,10 @@ def _trunk():
     return [own, Lacking(other, lambda q: own.rough(q) < NIGH)]
 
 
-def _fur(sk, upper, paws):
+def _fur(sk, upper, others):
     """What the code drew of its skin where the ape's head came off, its arms were filled out and the forks were closed, in the ape's own fur: the nape, the
-    shoulders and the elbows in what grew over them there, the throat in that of its breast."""
+    shoulders and the elbows in what grew over them there, the throat in that of its breast. Not where the `others` lie: its paws,
+    and its fangs, which the code made too, in the great one's picture."""
     d = last_build.mesh('gug')
     P, T = d['pos0'].astype(float), d['tris0'].astype(int)
     T = T[(d['bi0'][T[:, 0], 0] != sk.index('stone')) & (P[T].mean(1)[:, 1] > 2.6)]
@@ -56,7 +58,7 @@ def _fur(sk, upper, paws):
     area, r = np.linalg.norm(flat, axis=1), np.random.default_rng(3)
     who = r.choice(len(T), 80000, p=area / area.sum())
     q, n = np.einsum('nk,nkd->nd', r.dirichlet(np.ones(3), len(who)), P[T[who]]), flat[who] / area[who, None]
-    bare = np.min([s.asked(q, n)[0] for s in upper] + [s.rough(q) for s in paws], 0) > BARE
+    bare = np.min([s.asked(q, n)[0] for s in upper] + [s.rough(q) for s in others], 0) > BARE
     q, n = q[bare], n[bare]
     b = gb.body('trunk')
     ape = Source('gug', gb.straighten(b.P), b.T, b.UV)
@@ -165,4 +167,5 @@ def _eyes(q):
 def laid(mod, sk):
     paws = [part for s in (1.0, -1.0) for which in 'AB' for part in _paw(which, s)]
     upper = _trunk() + [_head()]
-    return but_for(Body(upper + paws + [_fur(sk, upper, paws)] + _fangs(), mod.HEIGHT), _eyes)
+    fangs = _fangs()
+    return but_for(Body(upper + paws + [_fur(sk, upper, paws + fangs)] + fangs, mod.HEIGHT), _eyes)

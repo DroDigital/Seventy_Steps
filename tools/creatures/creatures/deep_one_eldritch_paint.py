@@ -52,14 +52,15 @@ def _eyes(col, glow, surf, eyes, size):
         look = np.array([0.52 if s == 'L' else -0.52, 0.02, 1.0])
         look /= np.linalg.norm(look)
         off = np.degrees(np.arccos(np.clip(way @ look, -1.0, 1.0)))
-        ball = tp.ramp(size * 1.02, size * 0.97, r) * surf.mask
+        front = size * (1.0 + 0.14 * tp.ramp(75.0, 50.0, off))  # (the ball the generator made has a knob where it looks: that is the eye's too)
+        ball = tp.ramp(front * 1.02, front * 0.97, r) * surf.mask
         lid = tp.ramp(size * 1.28, size * 1.02, r) * surf.mask * (1.0 - ball)
         col = mixed(col, col * 0.45, 0.8 * lid)
         ring = RING * (0.62 + 0.38 * tp.ramp(80.0, 40.0, off))[..., None]
         col = mixed(col, ring, ball)
         col = mixed(col, np.broadcast_to(PUPIL, col.shape), ball * tp.ramp(31.0, 27.0, off))
-        light = np.array([look[0] * 0.55, 0.62, 0.62])
-        wet = ball * tp.ramp(0.955, 0.975, way @ (light / np.linalg.norm(light)))
+        light = look + [0.0, 0.40, 0.0]  # (one wet light, over the pupil's upper edge)
+        wet = ball * tp.ramp(0.980, 0.987, way @ (light / np.linalg.norm(light)))
         col = mixed(col, np.broadcast_to(WET, col.shape), wet)
         glow = np.maximum(glow, 0.45 * wet)
         glow = np.maximum(glow, 0.06 * ball * tp.ramp(27.0, 31.0, off))

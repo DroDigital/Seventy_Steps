@@ -5,6 +5,10 @@ pale at the elbows, the wax the yellow-white of old candles, "large white mitten
 wrinkle, a little paler and scaled over the back and the outer arms, claws black and polished, the mouth under the snout a dull violet. The Silver
 Key tarnished, its signs in relief; the clock dark old wood with a face of worn gilt. Lit of themselves are a wet point in each eye,
 and, a little, the wax and the mittens (`PALLOR`): by a lantern alone, in the dark of his own court, there was no face to be seen.
+
+Since 2026-12-28 both wear the generator's own pictures (zkauba_wear.py, zkauba_eldritch_wear.py, mends/zkauba.py), and the light of the wax and the
+mittens is told there. Of these pages only the balls of his eyes are seen, each with its wet point; the rest is only what build.py lays on the
+undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

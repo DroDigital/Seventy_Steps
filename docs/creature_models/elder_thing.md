@@ -1,7 +1,7 @@
 # The Elder Thing
 
 **Its body today: "Rebuilt from its two originals (2026-12-28)", at this page's end.** What stands before it is how it was planned and first built; its skeleton,
-its blows and the tale's words hold still.
+its blows and the tale's words hold still. What its pictures are now, and its numbers, stand in the last section.
 
 Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §32); **decided** the same day ("Decided (2026-12-16, Phase 13)": five folding
 serrated wings of 5 bones each, five-sided molecular-disturbance emitter prop, §10 moveset at 4.10 power, Tripo HD core with code-enforced
@@ -148,7 +148,7 @@ Lake's dissection gives nearly every inch of its body; left to invent:
 
 ## Page and paint
 
-One 256 px page. Dark slate-grey, tough leathery barrel torso with darker recessed furrows and faint horizontal banding; matching dark
+(As planned; since 2026-12-28 it wears its two generated bodies' own pictures.) One 256 px page. Dark slate-grey, tough leathery barrel torso with darker recessed furrows and faint horizontal banding; matching dark
 grey serrated wing membranes veined by lighter pale-grey tubular struts; light ash-grey crinoid arm-stalks and branching tendrils;
 pale grey bulbous gilled neck; muted ochre-yellow five-pointed starfish crown edged with subtle, desaturated prismatic cilia (cool teal,
 dull violet, faded ochre—muted so no neon anomaly hue leaks); five yellowish eye-tubes tipped with glossy dark crimson-red globes (wet
@@ -243,12 +243,38 @@ are**. `elder_thing_pieces.py` cuts each good part out once, and `elder_thing_wh
 | the webbed foot | the second | "greenish five-veined membraneous triangle" |
 | the red tubes, lined with white: five over the neck, five under the barrel | the second | "slightly longer reddish tubes ... lined with sharp white tooth-like projections"; "two-foot reddish tubes" |
 
-- **They wear their pictures unbaked** (`tools/creatures/wear.py`; docs/CREATURE_MODELS.md, "The generator's own picture, worn as it was made"): both 2048 x 2048, one over the other on one sheet, 524
-  texels to a metre of it where the page had 43. No colour of them is touched.
+- **They wear their pictures unbaked** (`tools/creatures/wear.py`; docs/CREATURE_MODELS.md, "The generator's own picture, worn as it was made"): both 2048 x 2048, on one sheet.
+  That day no colour of them was touched; since then the crown, the barrel's hide and what came black under the legs have been mended, and the sheet is laid anew: the last section has the mends and
+  the numbers.
 - **What stays the repository's** (`elder_thing_parts.py`): the device, five-sided dark metal with five prongs, a sunk ring and a pale crystal that does not glow; and the "three-inch wiry cilia of various
   prismatic colours", wires a pixel thick, which no generator draws.
 - **The device is held.** It hung before the belly by nothing. The front arm carries it in the hollow between its five tendrils, so the arms beside it do the lashing, and `elder_disturb` raises it, brings
   it to bear and is knocked back by it. The bolt leaves from it (`emitter`) on frame 44 as before.
 - **Its walk** is the same pentagram, on legs that bend at the knee and set a web down flat; its wings lift clear of the arms in every blow.
-- **What it costs**: 94,188 / 35,366 / 19,466 triangles near, in the middle and far off (4,939 / 2,500 / 1,152 before), 7.5 MB and its two pictures. It is met one or two at a time.
-- **Its measures**: 78 bones as before, 16 clips, 73 capsules of its hurt shape (`src/data/hurt/shapes/elder_thing.ts`), 2.38 m tall. `check.py elder_thing` finds nothing of it going through itself.
+- **What it costs**: many times the triangles and the bytes it had (4,939 / 2,500 / 1,152 triangles before; today's count is in the last section), and its two pictures. It is met one or two at a time.
+- **Its measures**: 78 bones as before, 16 clips, 73 capsules of its hurt shape (`src/data/hurt/shapes/elder_thing.ts`), 2.38 m tall. Nothing of it goes through itself: the exact check, `check.py elder_thing`, says "clean".
+
+## The generator's own pictures, worn unbaked (2026-12-28)
+
+It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`elder_thing`, `elder_thing_a1`, 2048 px a side), on one sheet of
+4096 × 2320: 504 texels to the metre where the baked page had 46. The few triangles that no cut could put right, 13 % of its surface, wear a picture sampled
+anew from the originals' own colours (`elder_thing_laid.jpg`). Cut along the pictures' islands, its three levels have 77,359 / 33,963 / 18,746 triangles (they
+had 32,250 / 16,750 / 9,580); shape and clips are those of the body built anew for it on 2026-12-28. The file is 6,743 kB (was 2,759). What no generator made
+of it, 2 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its
+full size and no further than this (`tools/creatures/mends/elder_thing.py`): Its webbed foot lay on the ground, and is black beneath (`_over`). The hide its
+“six-foot five-ridged barrel torso”, “dark grey, flexible, and infinitely tough”, is made of came nearer black than grey: by night the ridges and the warts
+were lost in it. Its head is a “yellowish five-pointed starfish-shaped apparent head”, on it “three-inch flexible yellowish tubes” (At the Mountains of
+Madness): the starfish is gold where the light fell on its face and a pale cream on its back and its sides, which are what the crown and the stalks of the
+eyes are made of, and under the moon and the lantern that was a white. They go most of the way to its own gold, as light as they are. Its legs' under sides
+came black (`_over`), and so did what of its “five systems of light grey flexible arms” hung in shadow: there they are a darker grey.
+
+How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
+and colours "repainted" told above this are the baked page's.
+
+Its painter paints the repository's own work and nothing else: the wiry cilia of its head, each of one of six dull colours, dark at the root and catching the
+light toward the tip, and the five-sided device, whose crystal does not glow. The eyes' red globes are the generator's and are not lit. No light is told of
+them, and the game gives them none (`src/data/eyeLights.ts` has no line for it).
+
+Pieces that go to and fro over a part of it, one side the other's looking-glass image (barrel, neck, crown, shank, foot), are two sources each, one of each
+hand, joined again where they meet (`elder_thing_wear.py`, `HANDS`, `fused`). The bodies lay on the ground where a leg and a foot were cut from them, so those
+undersides wear what is over them, turned under.

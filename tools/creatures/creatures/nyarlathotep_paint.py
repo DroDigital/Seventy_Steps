@@ -4,6 +4,9 @@ The Black Pharaoh's page (docs/creature_models/nyarlathotep.md, Phase 20e): the 
 from the face to the finger ends, linen near white and never white. Laid over that, only what the tale asks. The pshent, which was made white and red, is
 "golden" and "glowed with inherent light": its own light and dark kept, all of it turned to gold, the white crown's paler and the red crown's redder, and lit
 of itself. Behind the face there is nothing, and it is dark. The glass has a light in it.
+
+Since 2026-12-28 he wears the generator's own pictures (mends/nyarlathotep.py), the gold of the pshent in them and lit there (nyarlathotep_wear.py). Of this
+page only the light in the glass is seen, and the veils'; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

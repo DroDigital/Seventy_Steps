@@ -4,6 +4,9 @@ tale's words (the rubbery, mould-caked hide mottled olive, ochre and grey-green 
 teeth, the bony claws), worn as it was made (tripo_page.py; the author, 2026-12-24): the light painted into it is evened and its highlights are held (by
 the moon the raised parts first read white-grey), and no hue of it is changed. Each eye's red is laid again small at its anchor, so it is never lost to
 the collapse. The eldritch form opens a third eye in the brow, void green, and its light seeps from cracks on the hump and shoulders.
+
+Since 2026-12-28 it wears the generator's own picture (wear.py) as it came, its eyes with it, and of the first page nothing is seen. Of the eldritch one
+the third eye and the light in the cracks are laid on the picture, and its hide is a little colder.
 """
 
 from __future__ import annotations

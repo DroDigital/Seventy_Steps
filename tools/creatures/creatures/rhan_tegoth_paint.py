@@ -6,6 +6,9 @@ their highlights are held, and all the pieces, which came some grey, some a stro
 blue the moon turns to ultramarine all over. By the sheet, too, the shadows go "brown" and the filaments' mouths red, and what the texture has in hair
 lines is drawn broad enough to be seen: the locks' "spiral stripes", the wrinkles round the proboscis, the rings of the limbs. The three eyes are made
 here, a clouded yellow about great black pupils, and so are the holes in what he feeds on, "riddled with a million punctures". Nothing glows.
+
+Since 2026-12-28 he wears the generator's own pictures (rhan_tegoth_wear.py), his three eyes with them, and the locks' stripe and the holes are drawn
+on those (mends/rhan_tegoth.py). Of this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

@@ -6,6 +6,10 @@ about them; the sheet's three are painted where eyes should not be (`eyeA` high 
 right: invented, fitting), small, milky and yellowed, with a faint light of their own so they read in the dark of the pit. The third
 limb is a copy of a leg (curwen_pit_thing_stump.py) and has that leg's colours. The well's lip: old brick, dark red and soot-grey in courses, its mortar
 dark, its top worn paler; the shaft's face going down into the dark, and its mouth black.
+
+Since 2026-12-28 it wears the generator's own picture (curwen_pit_thing_wear.py, mends/curwen_pit_thing.py), its two eyes in its face and one more in
+its throat, and the three painted here are let go. Of this page only the well is seen; the rest is only what build.py lays on the undressed model, and
+wear.py takes off again.
 """
 
 from __future__ import annotations

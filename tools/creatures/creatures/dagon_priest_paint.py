@@ -5,6 +5,10 @@ shows it is brought to its kin's colours (tripo_paint.kin: the Deep Ones' "greyi
 darkened, as the tale saw it, "indeterminate" in the crypt's door; the bulging eyes filmed pale with no pupil, as the kin's are (invented,
 fitting: the sheet). The robes take the frames' colours (the sprite's `sea` grey-green, its stole darker: decided 2026-12-07, point 14)
 over Tripo's grey-brown, its folds kept; the tiara's near-white is brought to a pale gold.
+
+Since 2026-12-28 he wears the generator's own picture (mends/dagon_priest.py): the robes a grey-brown, the skin its own green, the eyes
+dark and wet. Of this page only the lead charm and its cord are seen, and a faint light in the eyes; the rest is only what build.py lays
+on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations

@@ -2,6 +2,8 @@
 The Crawling Chaos's page (docs/creature_models/nyarlathotep.md, Phase 20e): the colours Tripo AI made each piece with, found again where it was laid
 (shells.py `coloured`), its highlights and the dark beside them left in. Laid over that, only what the sheet asks: the linen wet where it drags; the rim of
 the hollow in the dark skin of the face that was there; nothing behind it; and its hands of every age, in the one dark skin. The crown is out.
+
+Since 2026-12-28 it wears the generator's own pictures (mends/nyarlathotep.py), and of this page nothing of its body is seen; the veils' is as it was.
 """
 
 from __future__ import annotations

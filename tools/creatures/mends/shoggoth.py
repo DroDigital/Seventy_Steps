@@ -31,7 +31,10 @@ def glistening(p, where):
 def _shoggoth(p):
     """“myriads of temporary eyes forming and unforming as pustules of greenish light”, “a nightmare, plastic column of fetid black iridescence” (At the
     Mountains of Madness): its eyes came white and rose, its slime a navy blue. The whites go green, the blue some way to black. The violet is its sheen and
-    stays, but no stronger or lighter than the slime about it: it lay in crescents by the eyes and shone like a lamp under moon and lantern."""
+    stays, but no stronger or lighter than the slime about it: it lay in crescents by the eyes and shone like a lamp under moon and lantern. The sole it was made standing on came one flat
+    pale grey, which showed round the foot of it as a thin light line: it is of the slime's black."""
+    sole = ramp(0.011, 0.005, p.at[0][..., 1]) * ramp(0.27, 0.33, p.L)
+    p.light(0.48, sole)
     eye, violet, plum = eyes_of(p, 0.32), p.hue(-30, 40), p.hue(-48, 52)
     slime = 1.0 - eye
     p.ab = p.ab * (1.0 - 0.40 * slime * (1.0 - violet))[..., None]

@@ -4,7 +4,11 @@ the baked mesh and brought to one hide. Her torso keeps its own colours (the dar
 fins and frills: the sheet's Reference synthesis); the tendrils, made apart, are drawn most of the way to the torso's
 dark hide, and the necks to the sea-green the tendrils then are, their own light and dark and mottling kept, their pale undersides and the reds of the necks' eyes and mouths their own,
 and where each leaves her body it is her body's colour outright, so no seam shows. Her eyes are pale lidless balls with a wet light
-on each that keeps a little light of its own, and the necks' red eyes keep a little too (invented, fitting: the sheet).
+on each that keeps a little light of its own, and the red of the necks' eyes and of their mouths keeps a little too (invented,
+fitting: the sheet).
+
+Since 2026-12-28 she wears the generator's own pictures (mother_hydra_wear.py), brought to one hide in mends/mother_hydra.py, her two eyes with them. Of this
+page only the faint light in the red of the necks' heads is laid; the rest is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
@@ -64,7 +68,7 @@ def paint(surf, kit, skin_name, mod, sk):
                 to = np.median(mixed[plain], axis=0) * 1.15
             if kind == 'neck':
                 lit = np.zeros(int(at.sum()))
-                lit[(red > 0.55) & (t[at] > 0.82)] = 0.4  # the necks' eyes
+                lit[(red > 0.55) & (t[at] > 0.82)] = 0.4  # the necks' eyes, and the red of their mouths
                 idx = np.argwhere(made)[at]
                 glow[idx[:, 0], idx[:, 1]] = lit
         col[made] = out

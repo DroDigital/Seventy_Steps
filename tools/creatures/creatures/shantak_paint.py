@@ -5,6 +5,9 @@ scale turns to the light; the horse's face a darker, plainer grey; the teeth yel
 light caught in each under a heavy lid; the webs a shade darker than the hide, worn thin between the fingers; and along each wing's
 leading edge, over its wrist and down its fingers' ridges "the rime and nitre of the nether pits", a white crust, with Tripo's own white
 flecks kept where the webs are torn. No glow but the eyes' caught light.
+
+Since 2026-12-28 it wears the generator's own picture, and the rime and the light in the eyes are laid on that (mends/shantak.py,
+shantak_wear.py). Of this page nothing is seen: it is only what build.py lays on the undressed model, and wear.py takes off again.
 """
 
 from __future__ import annotations
