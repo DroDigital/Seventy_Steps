@@ -16,6 +16,8 @@ import { INNSMOUTH } from './plantings/innsmouth';
 import { KN_YAN } from './plantings/kn_yan';
 import { PROVIDENCE } from './plantings/providence';
 import { RLYEH } from './plantings/rlyeh';
+import { MOUNTAINS } from './plantings/mountains';
+import { PNAKOTUS } from './plantings/pnakotus';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
 
@@ -25,9 +27,10 @@ import { YUGGOTH } from './plantings/yuggoth';
  * - `road`: metres from a road's edge; `over`: metres over the nearest water; `high`: metres over the sea;
  * - `hollow`: metres it lies under the land ten metres about it (a valley's line, where a spring comes down; less than nothing on a crest);
  * - `creek`: metres from the middle of the nearest of the runnels that wind over flat land and part (they are not in the ground: what likes or shuns them draws them);
+ * - `trace`: metres from the nearest wall of the town that lies under the land (`Planting.traces`), where one does;
  * - `off`: metres from the middle of what the whole realm is laid round (`Planting.heart`), where it is.
  */
-export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high' | 'hollow' | 'creek' | 'off';
+export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high' | 'hollow' | 'creek' | 'trace' | 'off';
 
 /** How a place likes a measure: nothing at the first number, wholly at the second; and, where four are given, wholly up to the third and no more at the fourth. */
 export type Like = readonly [none: number, all: number] | readonly [none: number, all: number, still: number, over: number];
@@ -134,6 +137,25 @@ export interface Solid {
   readonly many?: readonly number[];
   readonly tall: readonly [number, number];
   readonly likes?: Readonly<Partial<Record<'slope' | 'shade' | 'over' | 'high' | 'off', Like>>>;
+  /** Those of one company stand in a line, so many metres one from the next: along a wall of what lies under the land (`Planting.traces`), where there is any. */
+  readonly rows?: number;
+  /** And they stand by pairs along every road of the land (`Groves.avenue`); this share of them is there still. */
+  readonly avenue?: { readonly off: number; readonly every: number; readonly left: number };
+  /** The bearing its front is turned to, and how far from that it may stand (radians): what a wind has made looks one way. Without it each its own. */
+  readonly turn?: { readonly at: number; readonly wander: number };
+}
+
+/**
+ * What lies under the land and is told by what grows over it, as a field tells where a wall stood: a town's blocks, square, all turned one way, a street between each two and the next. Of their walls a share is
+ * seen, and of each of those not every metre (world/traces.ts).
+ */
+export interface Traces {
+  /** The bearing its streets run on (radians), and square to it. */
+  readonly turn: number;
+  /** Metres from the middle of a street to the next one's, and how broad a street is. */
+  readonly block: number;
+  readonly street: number;
+  readonly shown: number;
 }
 
 /** What climbs, and what hangs (render/planting/climbers.ts): the form, and the share of such things that bear it. */
@@ -164,6 +186,7 @@ export interface Planting {
   readonly combed?: { readonly to: number; readonly wander: number };
   /** Where it was water that laid it, drawing off: what bows lies the way the land falls; and where that is level, away from the realm's `heart`, if it has one. */
   readonly falls?: true;
+  readonly traces?: Traces;
   /**
    * How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. `one`: the floor keeps to the
    * bands of what stands in it, so that each is a bed.
@@ -181,7 +204,7 @@ export interface Planting {
   readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number; readonly up?: number };
 }
 
-/** Whether a realm asks for a measure at all: two of them are worked out only where they are wanted. */
+/** Whether a realm asks for a measure at all: three of them are worked out only where they are wanted. */
 export const measures = (p: Planting, m: Measure): boolean => p.places.some((q) => m in q.likes || q.by?.of === m);
 
 /** What is the same for every planted realm. */
@@ -224,7 +247,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */

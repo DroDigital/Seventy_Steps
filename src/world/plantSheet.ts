@@ -14,6 +14,7 @@ import { gladeSpot, type Glade } from './gladeSpots';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
 import { houseHalf } from './houseAddons';
 import { standingWater } from './marsh';
+import { NO_TRACE, traceAt } from './traces';
 import { FAR_OFF, heartOf, offHeart } from './landHeart';
 import { worldLayout } from './placements';
 import type { Prop } from './props';
@@ -56,6 +57,7 @@ export interface PlantSheet {
   /** Where the realm asks for them (data/plantings.ts `Measure`). */
   readonly hollow: Float32Array | null;
   readonly creek: Float32Array | null;
+  readonly trace: Float32Array | null;
   /** Metres from the realm's heart, where it has one. */
   readonly off: Float32Array | null;
   readonly glades: readonly Glade[];
@@ -397,11 +399,16 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   }
   const hollow = measures(planting, 'hollow') ? yield* hollowsOf(x0, z0, y) : null;
   const creek = measures(planting, 'creek') ? yield* creeksOf(x0, z0) : null;
+  const trace = planting.traces && measures(planting, 'trace') ? new Float32Array(size) : null;
+  if (trace) for (let k = 0; k < size; k++) {
+    trace[k] = traceAt(planting.traces!, x0 + (k % S), z0 + Math.floor(k / S)).away;
+    if (k % (S * 9) === 0) yield;
+  }
   const off = heartOf(planting) ? new Float32Array(size) : null;
   if (off) for (let k = 0; k < size; k++) off[k] = offHeart(planting, x0 + (k % S), z0 + Math.floor(k / S));
   yield;
   const glades = yield* gladesJob(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 });
-  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, hollow, creek, off, solid, glades };
+  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, hollow, creek, trace, off, solid, glades };
 }
 
 /** What a sheet says of a point (written over by each asking: `sampleSheet`). */
@@ -419,9 +426,10 @@ export interface Sample {
   high: number;
   hollow: number;
   creek: number;
+  trace: number;
   off: number;
 }
-export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0, hollow: 0, creek: 99, off: FAR_OFF });
+export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0, hollow: 0, creek: 99, trace: NO_TRACE, off: FAR_OFF });
 
 /** Reads a sheet at (x, z) into `out`: the ground as its two triangles to a square metre lie (render/terrainMesh.ts), the rest between its four points. */
 export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): Sample {
@@ -450,6 +458,7 @@ export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): S
   out.over = s.over[a]! * wa + s.over[b]! * wb + s.over[c]! * wc + s.over[d]! * wd;
   if (s.hollow) out.hollow = s.hollow[a]! * wa + s.hollow[b]! * wb + s.hollow[c]! * wc + s.hollow[d]! * wd;
   if (s.creek) out.creek = s.creek[a]! * wa + s.creek[b]! * wb + s.creek[c]! * wc + s.creek[d]! * wd;
+  if (s.trace) out.trace = s.trace[a]! * wa + s.trace[b]! * wb + s.trace[c]! * wc + s.trace[d]! * wd;
   out.off = s.off ? s.off[a]! * wa + s.off[b]! * wb + s.off[c]! * wc + s.off[d]! * wd : FAR_OFF;
   return out;
 }
