@@ -37,11 +37,11 @@ export function createPhials(column: HTMLElement): Phials {
     stage.canvas.setAttribute('aria-hidden', 'true');
     column.prepend(stage.canvas);
   }
-  const show = (on: boolean): void => {
-    const want = on ? '1' : '0';
-    if (column.dataset['drawn'] === want) return;
-    column.dataset['drawn'] = want;
-    if (stage) stage.canvas.style.display = on ? 'block' : 'none';
+  /** Whether it is the canvas that the rows are drawn on, and whether there is any. */
+  const show = (able: boolean, any: boolean): void => {
+    const [want, seen] = [able ? '1' : '0', able && any ? 'block' : 'none'];
+    if (column.dataset['drawn'] !== want) column.dataset['drawn'] = want;
+    if (stage && stage.canvas.style.display !== seen) stage.canvas.style.display = seen;
   };
 
   return {
@@ -57,13 +57,16 @@ export function createPhials(column: HTMLElement): Phials {
         r.motion.gone();
         return false;
       });
-      if (!standing.length || !stage?.ready) return show(!standing.length && !!stage?.ready);
+      if (!standing.length || !stage?.ready) {
+        show(!!stage?.ready, false);
+        return;
+      }
       const wait = 1000 / (standing.some((r) => r.motion.lively) ? PHIAL.fps.lively : PHIAL.fps.calm) - 2;
       if (now - drawn < wait && now >= drawn) return;
       const still = reducedMotion();
       const dt = Number.isFinite(drawn) ? (now - drawn) / 1000 : 0;
       drawn = now;
-      show(true);
+      show(true, true);
       const [over, scale] = [column.getBoundingClientRect(), hudScale()];
       const frames = standing.map((r): PhialFrame => {
         const at = r.root.getBoundingClientRect();

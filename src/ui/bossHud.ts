@@ -147,7 +147,7 @@ export function createBossHud(g: Game, { over, builds, horrors, say, great }: Bo
         grows = show(come > 0 ? { fill: Math.min(1, come), left: 0, holds: 1 } : undefined) || grows;
       }
       builds.show(grows && seen);
-      if (seen) phials.draw(now);
+      if (seen || !grows) phials.draw(now); // (with no row left it only puts them by)
 
       const still = reducedMotion();
       setStyle(flash, 'opacity', (Math.max(0, (flashUntil - now) / FLASH_MS) * (still ? 0.3 : 0.85)).toFixed(2));

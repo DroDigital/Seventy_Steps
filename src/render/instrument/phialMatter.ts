@@ -40,7 +40,7 @@ void within(inout vec4 g, vec2 p, float w) {
     col = mix(col, vec3(0.94, 0.4, 0.29), max(exp(-sq((e + 0.7) / 0.7)) * 0.75, seam * 0.9));
     float crack = smoothstep(0.12, 0.02, cells(p * 0.2 + 3.0).x) * smoothstep(0.1, 0.6, dry);
     col = mix(col, vec3(0.25, 0.115, 0.07) * (0.8 + 0.5 * streak), smoothstep(0.0, 0.6, dry) * 0.9) * (1.0 - 0.6 * crack);
-    col += vec3(1.0, 0.42, 0.3) * exp(-TOOK * 7.0) * 0.8;
+    col += vec3(1.0, 0.66, 0.5) * exp(-TOOK * 5.5) * 1.1;
     lay(g, col, full * (1.0 - 0.45 * dry));
   }
 }
@@ -53,7 +53,7 @@ void pool(inout vec4 g, vec2 c, float r) {
   vec3 col = clot(c * 0.9 + 20.0, c.y / WELL * 0.7, uTime * 0.8) * (0.82 + 0.3 * beat);
   col = mix(col, vec3(0.9, 0.36, 0.26), exp(-sq((e + 0.6) / 0.6)) * 0.7);
   col = mix(col, vec3(0.24, 0.11, 0.07), smoothstep(0.0, 0.7, ENDS) * 0.9);
-  col += vec3(1.0, 0.45, 0.3) * exp(-TOOK * 7.0) * 0.7;
+  col += vec3(1.0, 0.62, 0.46) * exp(-TOOK * 5.5) * 0.9;
   lay(g, col, full * (1.0 - smoothstep(0.5, 1.0, ENDS)));
 }
 void behind(inout vec4 it, vec2 q) {}
@@ -76,20 +76,21 @@ void over(inout vec4 it, vec2 q) {
     float d = drop_(p, size * (1.0 - falls), hang * (1.0 - falls));
     if (falls > 0.0) d = max(d, size - length((p - vec2(0.0, hang + 11.0 * falls * falls)) * vec2(1.0, 0.72)));
     float a = inside(d) * (1.0 - smoothstep(0.55, 1.0, falls)) * on;
-    vec3 col = mix(vec3(0.62, 0.1, 0.06), vec3(0.28, 0.04, 0.025), smoothstep(-0.8, 1.0, (p.x + p.y - hang) / size));
+    vec3 col = mix(vec3(0.62, 0.1, 0.06), vec3(0.28, 0.045, 0.025), smoothstep(-0.8, 1.0, (p.x + p.y - hang) / size));
     col += vec3(0.9, 0.6, 0.5) * smoothstep(0.55, 0.1, length(p - vec2(-0.35, hang - 0.45) * vec2(1.0, 1.0))) * grown * (1.0 - falls);
     lay(it, col, a);
   }
-  if (TOOK < 0.75) for (int i = 0; i < 9; i++) { // the wound opens: one jet of it, in an arc
-    float n = float(i), s = TOOK / (0.45 + 0.3 * h1(n + 5.0));
-    vec2 p = q - vec2(FROM * step(1.5, n) + (n - 1.5) / 8.0 * REST * step(1.5, n), 0.0);
-    vec2 v = vec2(-22.0 + 62.0 * h1(n + 1.0), -58.0 - 34.0 * h1(n + 3.0));
-    vec2 at = v * TOOK + vec2(0.0, 150.0 * TOOK * TOOK);
-    vec2 go = normalize(v + vec2(0.0, 300.0 * TOOK));
+  if (TOOK < 0.85) for (int i = 0; i < 17; i++) { // the wound opens: it spurts from the gash in its sign, and all along
+    float n = float(i), t = TOOK - 0.13 * h1(n + 12.0), s = t / (0.45 + 0.3 * h1(n + 5.0));
+    if (t < 0.0 || s > 1.0) continue;
+    vec2 p = q - vec2(i < 5 ? 3.0 * (n - 2.0) : FROM + (n - 4.5 + 1.5 * (h1(n + 11.0) - 0.5)) / 12.0 * REST, i < 5 ? -6.0 : -GLASS + 1.0);
+    vec2 v = vec2(i < 5 ? 26.0 * (n - 2.0) : -20.0 + 64.0 * h1(n + 1.0), -62.0 - 44.0 * h1(n + 3.0));
+    vec2 at = v * t + vec2(0.0, 170.0 * t * t);
+    vec2 go = normalize(v + vec2(0.0, 340.0 * t));
     vec2 o = p - at;
     float along = dot(o, go), across = dot(o, vec2(-go.y, go.x));
-    float d = (1.7 - 0.9 * s) - length(vec2(along * (along < 0.0 ? 0.3 : 1.0), across));
-    lay(it, mix(vec3(0.72, 0.12, 0.07), vec3(0.34, 0.05, 0.03), smoothstep(-1.0, 1.0, across)), inside(d) * (1.0 - smoothstep(0.7, 1.0, s)));
+    float d = (1.1 + 1.6 * h1(n + 8.0) - 1.1 * s) - length(vec2(along * (along < 0.0 ? 0.3 : 1.0), across));
+    lay(it, mix(vec3(0.88, 0.2, 0.12), vec3(0.42, 0.065, 0.035), smoothstep(-1.2, 1.2, across)), inside(d) * (1.0 - smoothstep(0.7, 1.0, s)));
   }
 }`;
 
@@ -461,7 +462,7 @@ void within(inout vec4 g, vec2 p, float w) {
     float at = 20.0 + n * 42.0 + 17.0 * h1(n + turn * 3.0);
     float open = smoothstep(0.08, 0.2, fract(s)) * (1.0 - smoothstep(0.8, 0.9, fract(s))) * LIT * (1.0 - still) * smoothstep(3.0, 9.0, FULL - at);
     if (open < 0.03) continue;
-    eye(g, p - vec2(at, 0.0), vec2(6.4, 3.7 * open), vec2(1.7 * sin(uTime * 0.7 + n * 2.0), 0.0), 2.5, 1.15, 1.0);
+    eye(g, p - vec2(at, 0.0), vec2(6.4, 3.7 * open), vec2(1.7 * sin(uTime * 0.7 + n * 2.0), 0.0), 2.5, 1.15, smoothstep(0.03, 0.4, open));
   }
 }
 void pool(inout vec4 g, vec2 c, float r) { // the sign itself: an eye that opens as it fills
