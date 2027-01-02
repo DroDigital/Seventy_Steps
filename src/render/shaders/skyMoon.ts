@@ -1,3 +1,5 @@
+import { MOON_FACE } from '../../data/moonlight';
+
 /**
  * The moon (2026-12-31; docs/SKIES.md): it was a white disc in every realm. The earth's has its seas where they are and the rays of its young craters; another has seas nobody here has
  * named; one is blotched like a fungus. Each is lit from one side as far as its age says, its dark part a breath over the sky. And what ice and drops of water in the air make of its
@@ -52,7 +54,7 @@ vec3 moonDisc(vec2 p, vec3 mc) {
   vec3 n = vec3(p, sqrt(1.0 - r2));
   vec3 l = vec3(sin(uMoonLook.y), 0.18 * sin(uMoonLook.y), cos(uMoonLook.y));
   float day = smoothstep(-0.02, 0.32, dot(n, normalize(l)));
-  float ground = moonGround(p);
+  float ground = pow(max(moonGround(p), 0.0), mix(${MOON_FACE.seas[0].toFixed(2)}, ${MOON_FACE.seas[1].toFixed(2)}, smoothstep(${MOON_FACE.from[0].toFixed(3)}, ${MOON_FACE.from[1].toFixed(3)}, uMoon))); // (her seas are dark on a great one, which shines; a small one is a lamp with a shadow on it)
   vec3 tone = mc * mix(vec3(1.0), vec3(1.04, 0.95, 0.82), uMoonLook.x > 1.5 ? 1.0 : 0.25);
   return tone * ground * (0.8 + 0.2 * n.z) * (0.045 + 0.955 * day);
 }
