@@ -1,6 +1,6 @@
 # The Investigator
 
-[Cast and production notes](../FIGURE_MODELS.md) · `investigator` · [How he is built and moved](../PLAYER.md) · 51,462 / 16,371 / 6,149 triangles · 120 bones
+[Cast and production notes](../FIGURE_MODELS.md) · `investigator` · [How he is built and moved](../PLAYER.md) · 51,540 / 16,371 / 6,149 triangles · 120 bones
 
 ![How he stands with each weapon](investigator.webp)
 

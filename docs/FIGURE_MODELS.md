@@ -10,7 +10,7 @@ The links give the literary passages, design choices, body prompts, Studio IDs a
 
 | Character | Selected take | Body triangles near / middle / far | With equipment | Idle and contact work |
 | --- | ---: | ---: | ---: | --- |
-| [Investigator](figure_models/investigator.md) | 1 | 51,462 / 16,371 / 6,149 | by weapon | Rebuilt on 2026-12-22 on a frame of his own, with a clip for every move of every weapon: [PLAYER.md](PLAYER.md) |
+| [Investigator](figure_models/investigator.md) | 1 | 51,540 / 16,371 / 6,149 | by weapon | Rebuilt on 2026-12-22 on a frame of his own, with a clip for every move of every weapon: [PLAYER.md](PLAYER.md) |
 | [Wingate Peaslee](figure_models/peaslee.md) | 2 | 9,716 / 4,466 / 2,176 | 13,346 | Right hand supports the bound book, left follows the turning leaf. Upholstered armchair, side table, stacked books, cup and saucer |
 | [Walter Gilman](figure_models/gilman.md) | 2 | 13,848 / 5,756 / 2,642 | 14,980 | Replacement without the unwanted loops. Pen traces the notebook, lifts during his pause and returns to the page |
 | [Francis Morgan](figure_models/morgan.md) | 2 | 12,220 / 5,476 / 2,630 | 13,486 | Pipe reaches lips on the draw. Ember and smoke follow the bowl. The left hand carries the case by its handle |
