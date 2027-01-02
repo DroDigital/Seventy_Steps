@@ -34,3 +34,4 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - shudder in LIVING hastur was worse after herding rule: added h.settles/putX (regains .5, settles 20); shud.ts HELD=0/1. vite server stopped.
 - committed tests. NEXT: re-measure (all.sh -> v9 vs v8), test halves, bands of changed, docs BOSS_SOLID/MAP, report
 - docs committed; v9 measure running (all.sh pids m.ts), then tests halves, bands
+- comesDown now only for bodies that hover/are aloft (the_outsider's lunge had changed: bands.test seed 5 won by masher); hb.log = test half b, had 3 fails (mountModels timeout?, mountStep 'grey', outsider)
