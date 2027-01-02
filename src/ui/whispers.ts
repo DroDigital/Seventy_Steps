@@ -88,7 +88,10 @@ export function createWhispers(g: Game, column: CentreColumn, others: Others = {
     stopped = true;
   });
   g.events.on('ClaimBroken', (e) => see(e.passed ? story(CRICKETS_GO_ON) : ''));
-  g.events.on('Claimed', (e) => see(e.away ? story(WENT_ON) : ''));
+  g.events.on('Claimed', (e) => {
+    stopped = false; // (the next journey's crickets have not stopped before)
+    see(e.away ? story(WENT_ON) : '');
+  });
   g.events.on('SaidAloud', (e) => see(t('hud.quoted', { text: story(e.words) }), told(e.then))); // (he has no voice: his words are read, and then what comes of them)
 
   return {

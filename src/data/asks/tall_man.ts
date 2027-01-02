@@ -45,11 +45,14 @@ const NOTHING_LEFT: Inquiry = ask('work_none', WORK, '[kindly] Not tonight. Sit 
 /** Each of these while `quest` has been taken up, whether it is done or not. */
 const begun = (quest: string, last: number, row: Inquiry): Inquiry[] => [...Array.from({ length: last + 1 }, (_, i) => i), 'done' as const].flatMap((s) => during(quest, s, { ...row, id: `${row.id}_${s}` }));
 
-const ERRANDS_OF_HIS: readonly Inquiry[] = !HIS_WORK.errands ? [NOTHING_LEFT] : [
+const ALL_HIS_ERRANDS: readonly Inquiry[] = [
   ERRAND_CHALK,
   ...begun(CHALK, 0, ERRAND_LETTER),
   ...(__DEMO__ ? begun(REST, 0, NOTHING_LEFT) : [...ERRAND_GLASS.flatMap((row) => begun(REST, 0, row)), ...begun(INSTRUMENT, 1, NOTHING_LEFT)]),
 ];
+const ERRANDS_OF_HIS: readonly Inquiry[] = HIS_WORK.errands ? ALL_HIS_ERRANDS : [NOTHING_LEFT];
+/** What he says of them, which is recorded, also before they can be had. */
+export const HIS_ERRANDS_SAID: readonly string[] = ALL_HIS_ERRANDS.flatMap((i) => i.then);
 
 /** Who has signed before. He speaks well of them all. */
 const KEZIAH: readonly Inquiry[] = [
@@ -113,7 +116,7 @@ export const TALL_MAN: Asks = {
     ...KEZIAH,
     ask('anybody_else', 'Is anybody else in the book?', '[pleasantly] One does not read out other people\'s pages. I am sure that you would not like it.'),
     ...WALTER,
-    { ...ask('silver_key', ASK_KEY, __DEMO__
+    { ...ask('the_key', ASK_KEY, __DEMO__
       ? '[pleasantly] This one is borrowed. I asked the gentleman for it, and he said no. [pause] I have not returned it yet.'
       : '[pleasantly] This one is Mr. Carter\'s. I asked him for it, and he said no. [pause] I have not returned it yet.'), met: 'gilman' }, // (left out: that he came back when Carter was asleep. It is none of the nine turnings, and he does not say that he knows any)
     ...(__DEMO__ ? [] : [

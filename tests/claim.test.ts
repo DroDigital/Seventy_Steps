@@ -7,7 +7,7 @@ import { CLAIM_AWAY, CLAIM_LEAVES, CLAIM_WHEN } from '../src/data/claimWhen';
 import { FREE_MOUNT, MOUNT_QUEST } from '../src/data/mounts';
 import { CLAIM as SEEN, LOOKED_AWAY } from '../src/data/outsideKeys';
 import { QUESTS } from '../src/data/quests';
-import { SIM } from '../src/data/tuning';
+import { PLAYER, SIM } from '../src/data/tuning';
 import { claimHand, claimNears, claimNow } from '../src/systems/claim';
 import { phaseOf } from '../src/systems/clock';
 import { isSheltered, type Game } from '../src/systems/components';
@@ -41,6 +41,19 @@ function alone(g: Game, seconds = 0): void {
     for (const id of [...g.ecs.c.brain.keys()]) if (id !== g.player.id) g.ecs.despawn(id);
     if (s < seconds) run(g, SIM.hz);
   }
+}
+
+/** It draws in about him until the silence falls: for how many seconds. `goes`: how far he is moved at every step. */
+function drawsIn(g: Game, goes = { x: 0, z: 0 }): number {
+  let near = -1;
+  for (let i = 0; i < 90 * SIM.hz && !g.overworld!.claiming; i++) {
+    if (i % SIM.hz === 0) alone(g);
+    const { pos } = me(g);
+    Object.assign(pos, { x: pos.x + goes.x, z: pos.z + goes.z });
+    run(g, 1);
+    near = Math.max(near, claimNears(g));
+  }
+  return near;
 }
 
 /** A street in Arkham where the lens can stand and see it over the roofs, and not the whole of it; nobody else is in it. */
@@ -91,15 +104,30 @@ describe('when the thing in the night sky comes', () => {
     }
   });
 
-  it('while there is time it sets out only where the whole of the sky is over him, and later it takes what there is', { timeout: 60_000 }, () => {
-    const g = outside();
-    intoTheStreet(g);
-    minutes(g, CLAIM_WHEN.first + 1);
-    alone(g, CLAIM_WHEN.calm + 6);
-    expect([claimNears(g), g.overworld!.claiming]).toEqual([-1, undefined]);
-    minutes(g, CLAIM_WHEN.saddle);
-    alone(g, 2);
-    expect(claimNears(g)).toBeGreaterThan(0);
+  it('drawn in, it waits for him to be on his way to where the whole of the sky is, for so long and no longer; later in the journey it waits for nothing', { timeout: 120_000 }, () => {
+    const [full, most] = [CLAIM_WHEN.comes, CLAIM_WHEN.comes + CLAIM_WHEN.draws];
+    const street = outside();
+    minutes(street, CLAIM_WHEN.first + 1);
+    intoTheStreet(street);
+    expect(drawsIn(street)).toBeCloseTo(most, 0); // (he stands between houses)
+    const roads = outside();
+    minutes(roads, CLAIM_WHEN.first + 1);
+    intoTheStreet(roads);
+    while (claimNears(roads) < full + 1) alone(roads, 1);
+    goTo(roads, -66, 256, 0); // a road that leads out into the open
+    alone(roads);
+    expect(drawsIn(roads, { x: -PLAYER.walkSpeed / SIM.hz, z: 0 })).toBeLessThan(full + 6);
+    const { pos } = me(roads);
+    expect([pos.x > -90, claimPlace(roads.world, pos).wide]).toEqual([true, false]); // (he is not there yet...)
+    while (roads.overworld!.claiming!.stage === 'hush') {
+      if (roads.overworld!.claiming!.stops < 0) pos.x -= PLAYER.walkSpeed / SIM.hz;
+      run(roads, 1);
+    }
+    expect(roads.overworld!.claiming!.place!.wide).toBe(true); // (...but he is when it ends)
+    const late = outside();
+    minutes(late, CLAIM_WHEN.saddle);
+    intoTheStreet(late);
+    expect(drawsIn(late)).toBeCloseTo(full, 0);
   });
 
   it('where the silence ends between houses it goes by unseen, once: the crickets go on, and a minute later it sets out again, and takes what there is', { timeout: 90_000 }, () => {

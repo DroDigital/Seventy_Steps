@@ -9651,6 +9651,17 @@ Its recordings had been mixed and judged by themselves. Then the whole mix of th
 - **Measured**, in an Arkham street: the crickets close about him at -36 dB, the silence after them near -90; the song from -37 in its first line to -15 at its height, its peaks at -3; then four seconds and a half of nothing at all; the breath that hushes them at -24, and the single star left over at -58.
 - **What fell short.** It is read off a picture, still. Whether it is lovely where it should be lovely and too loud where it is loudest only an ear can say.
 
+### 2027-01-02, where the thing in the night sky is seen from
+
+"The aerial encounter should evoke profound terror while maintaining an eerie, cinematic beauty and dramatic intensity" (the author, the same morning). When a place was looked for to film it in, the street in Arkham it had been tried in turned out to be a poor seat: the roofs there stand 24 degrees high, the thing hangs at 32, and its lower half was behind them.
+
+- **Every place on the roads of the six waking lands was measured** (783 of them, for the height of the land under the point, two to forty degrees to either side of it), and ten where the land lies low were photographed. There the limbs come down behind farmhouses with one lit window, or behind the steeples of Arkham seen from the campus, with mist under them and him small before it: the same picture, and twice the sight. By the rule as it was, a walker in Arkham had such a place 28 times in a hundred and on the campus 48.
+- **So it waits for one, while there is time.** Ten ways of waiting were tried on the same few thousand simulated walks. To let it set out only from such a place was worse than to let it set out anywhere and have the crickets go on, close about him, until he is on his way to one; and to ask where he *will* be when the silence ends was better than to ask where he is, for he walks forty metres in it. Now 82 to 98 in a hundred see the whole of it, in every one of the six lands.
+- **Where he stays between houses it goes by, once.** It could have taken the place he had. But that the crickets stop, and nothing comes, and one of them begins again, is worth more than it costs: *One of them has begun again. It was nothing.* The next time they stop he knows better. One walker in four has it so.
+- **And nothing close before the lens:** a porch post an arm's length off was a beam across the sky.
+- **It still comes to everybody.** From the eighteenth minute on, after a third death, or sent for by the command, it takes what sky there is, as before.
+- **What fell short.** The walkers are simulated: they keep to the roads and stop for nothing. Somebody who stands still in a narrow street for half an hour sees it over the roofs.
+
 ### 2027-01-02, five steps on the good road
 
 The ground of what the author asked for the same day ("both paths should present balanced advantages and disadvantages, maintaining parity between the two options"; `docs/OUTSIDENESS.md` 8):

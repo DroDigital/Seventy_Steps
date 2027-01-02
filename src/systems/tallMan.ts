@@ -12,6 +12,7 @@
 import type { Entity } from '../core/ecs';
 import { distXZ, wrapAngle, yawOf, type V3, type XZ } from '../core/geom';
 import { HE_SPOKE } from '../data/outsideKeys';
+import { HIM } from '../data/strangers';
 import { HIS_BODY, HIS_COMING, HIS_CORNER, HIS_EAR, HIS_GOING, HIS_MANNERS } from '../data/tallManTuning';
 import { SIM } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
@@ -151,7 +152,7 @@ function due(g: Game, h: Him, me: V3): Post | null {
 function behind(g: Game, h: Him, me: V3): Post {
   const key = `corner:${h.corner!.land}`;
   const c = cornerIn(g.world, h.corner!.land)!;
-  if (h.post === key && h.spot) return { key, who: 'tall_man_corner', spots: [h.spot] };
+  if (h.post === key && h.spot) return { key, who: HIM[2], spots: [h.spot] };
   const spots: (HisSpot & { off: number })[] = [];
   const most = (g.frame - h.corner!.since) * DT > HIS_CORNER.patience ? HIS_CORNER.far : HIS_CORNER.near;
   for (let d: number = HIS_CORNER.pace; d <= most; d += 0.35) {
@@ -162,7 +163,7 @@ function behind(g: Game, h: Him, me: V3): Post {
       spots.push({ ...p, yaw: yawOf(me.x - p.x, me.z - p.z), off: d + Math.abs(i) * 0.12 });
     }
   }
-  return { key, who: 'tall_man_corner', spots: spots.sort((a, b) => a.off - b.off) };
+  return { key, who: HIM[2], spots: spots.sort((a, b) => a.off - b.off) };
 }
 
 /** One step: whether somebody stands in the angle of this town's. */
@@ -310,7 +311,7 @@ function look(g: Game, h: Him, me: V3): void {
   const c = g.ecs.c;
   const post = due(g, h, me);
   if (h.e !== null) {
-    if (post?.key === h.post && !(h.spoken && h.who === 'tall_man_corner' && g.player.listening !== h.e && !g.sheltered)) { // (at a corner he is gone when one looks round)
+    if (post?.key === h.post && !(h.spoken && h.who === HIM[2] && g.player.listening !== h.e && !g.sheltered)) { // (at a corner he is gone when one looks round)
       h.done = 0;
       return;
     }
@@ -326,7 +327,7 @@ function look(g: Game, h: Him, me: V3): void {
     return;
   }
   if (!post || g.sheltered || !calm(g)) return;
-  const apart = post.who === 'tall_man_corner' ? HIS_CORNER.pace : HIS_COMING.apart;
+  const apart = post.who === HIM[2] ? HIS_CORNER.pace : HIS_COMING.apart;
   const spot = post.spots.find((s) => distXZ(s, me) >= apart && hidden(g, s) && [...c.npc.keys()].every((e) => distXZ(c.transform.get(e)!.pos, s) > 2.4 + (c.body.get(e)?.radius ?? 0)));
   if (spot) setDown(g, h, post, spot);
 }

@@ -54,7 +54,7 @@ export function createTallManShown(g: Game): () => void {
       const way = at.yaw + 0.7;
       HIS.window = new THREE.Vector3(at.pos.x + 9 * Math.sin(way), at.pos.y + 5.2, at.pos.z + 9 * Math.cos(way));
     }
-    HIS.by = post === 'tall_man_court' ? null : worldUniforms.uRain.value > WET ? 'sleeve' : post === 'tall_man_corner' ? 'window' : 'chain';
+    HIS.by = post === HIM[3] ? null : worldUniforms.uRain.value > WET ? 'sleeve' : post === HIM[2] ? 'window' : 'chain';
     const hit = justStruck(g);
     if (hit && !wasStruck) asks('struck', new THREE.Vector3(at.pos.x + 0.35 * Math.sin(at.yaw + 0.5), at.pos.y + 0.1, at.pos.z + 0.35 * Math.cos(at.yaw + 0.5)));
     wasStruck = hit;

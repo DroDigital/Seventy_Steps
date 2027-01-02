@@ -31,6 +31,7 @@ import { nearLines } from './speechNear';
 import { NPC_SAID } from './speechNpcs';
 import { DEMO_OWN } from './speechShutIns';
 import { HIS_WORDS } from './tallMan';
+import { HIS_ERRANDS_SAID } from './asks/tall_man';
 
 export type Moment = 'arrive' | 'fall';
 
@@ -76,7 +77,7 @@ export function askLines(): Line[] {
   }
   for (const s of Object.values(STRANGERS)) add(s.id, linesOf(s));
   if (!__DEMO__) add(GUIDE, TO_THE_TURNINGS); // (and what the Guide says to however many turnings he is shown: systems/guide.ts)
-  add('tall_man', [...HIS_WORDS, ...HIS_ASKS.flatMap(saidOf)]);
+  add('tall_man', [...HIS_WORDS, ...HIS_ERRANDS_SAID, ...HIS_ASKS.flatMap(saidOf)]);
   if (!__DEMO__) add(CARTER, Object.values(CARTER_SAYS)); // (what is wanting for a way out, after whatever he is asked of it: systems/roads.ts `carterSays`)
   return [...by].flatMap(([who, ls]) => [...new Set(ls.filter((l) => mannerOf(l) === 'said'))].map((say): Line => ({ speaker: spokenAs(who, STRANGERS[who]?.voice), text: shown(say), say })));
 }

@@ -17,6 +17,7 @@ import { placeCamera } from '../src/render/followCamera';
 import { claimHand, claimNow, claimSystem } from '../src/systems/claim';
 import { NIGHT, phaseOf } from '../src/systems/clock';
 import type { Game } from '../src/systems/components';
+import { createGame } from '../src/systems/game';
 import type { CinemaUi } from '../src/ui/cinemaUi';
 import { outside } from './claimKit';
 
@@ -277,5 +278,18 @@ describe('with motion reduced', () => {
     expect(cuts[0]!.t).toBeCloseTo(0.6, 0);
     expect(cuts[1]!.dark).toBe(true);
     for (const s of during(p)) expect(Math.abs(new Vector3(1, 0, 0).applyQuaternion(s.turn).y), `roll at ${s.t.toFixed(1)} s`).toBeLessThan(0.01);
+  });
+});
+
+describe('where it has gone by without being seen', () => {
+  it('one cricket begins again; and none, where it was he who broke it off', () => {
+    const g = createGame({ bare: true, luck: false, seed: 4 });
+    const sung: ClaimPiece[] = [];
+    const voice = { fetch: vi.fn(), ready: vi.fn(), forget: vi.fn(), sing: (piece: ClaimPiece) => void sung.push(piece) };
+    createClaimScene(g, { voice, warm: vi.fn() } as never);
+    g.events.emit('ClaimBroken', { passed: false });
+    expect(sung).toEqual([]);
+    g.events.emit('ClaimBroken', { passed: true });
+    expect(sung).toEqual(['cricket']);
   });
 });

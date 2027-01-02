@@ -31,8 +31,8 @@ export const STRANGERS: Readonly<Record<string, Speaker>> = __DEMO__ ? { tall_ma
 /** What he is called: nobody has told one any other. */
 export const HIS_NAME = 'The Tall Man';
 /** The tall man, who is one man in four places (docs/OUTSIDENESS.md 5.4), and has a list for each, so that nothing of one is said at another: on his hill, where a horror has fallen, at a corner of a town, and beside the throne. */
-export const HIM = ['tall_man', 'tall_man_here', 'tall_man_corner', 'tall_man_court'] as const;
-export const isHim = (id: string): boolean => (HIM as readonly string[]).includes(id);
+export const HIM: readonly [string, string, string, string] = __DEMO__ ? ['tall_man', 'tall_man_here', '', ''] : ['tall_man', 'tall_man_here', 'tall_man_corner', 'tall_man_court'];
+export const isHim = (id: string): boolean => id !== '' && HIM.includes(id);
 /** Who somebody is, whatever list of theirs it is one speaks by: what goes by a meeting with them goes by this (systems/meetings.ts). */
 export const oneOf = (id: string): string => (isHim(id) ? HIM[0] : id);
 
