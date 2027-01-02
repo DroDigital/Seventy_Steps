@@ -29,3 +29,5 @@
 - baking rest in order (bake_rest.log). --try numbers are FACTORS (1.15).
 - bands: factor 1.15 health good for medusa (11/83/100 at 36) and keziah (6/81/100)
 - azathoth stagger cause: NOT life; rim rows equal the clip pose. stagger = 3 of 133 poses, so drowned in every quantile (SELDOM .1, ASTRAY .03). Trying per-act rule (own capsules: stands > WELL in over half of any one act's poses -> drawn in for those). STAGE list act.log
+- FOUND: azathoth stagger: outer rim/mouth chains swing (life) 1.4-4.7 m off the clip pose in the reel -> fitter never sees such poses. Plan: fitter given LIVED poses of its stagger (own frame) for bodies whose life takes it > ~1 m off its clip (measure: join/lived.ts all), ~14 poses; no per-act rule. Keep r0/.6 rule (already baked: dagon ghat priest hydra nug tsath; shub, cthulhu running)
+- FOUND precisely: azathoth's outer rim trails ~2 m behind for 20-60 frames after it TURNS .3 rad (chains); skinMeasure's stagger comes 20 frames after such a turn. (not the stagger). Options: lived poses after a turn into the fitter + act rule for those only.

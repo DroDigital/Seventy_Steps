@@ -5777,3 +5777,67 @@ index 904a1b065..b950c5328 100644
  function write(id, shape) {
    writeFileSync(join(outDir, `${id}.ts`), [
      `/** ${id}'s hurt shape, baked from public/creatures/models/${id}.s7m by tools/creatures/hurt_bake.mjs: do not edit, bake it again. */`,
+diff --git a/tools/creatures/trail_poses.mjs b/tools/creatures/trail_poses.mjs
+new file mode 100644
+index 000000000..b27142ff5
+--- /dev/null
++++ b/tools/creatures/trail_poses.mjs
+@@ -0,0 +1,58 @@
++/**
++ * How a great body lies behind itself when it has turned. Its clips are played on the spot, but what hangs from a colossus or lies about it on the ground follows a turn a second late
++ * (render/models/dragged.ts), and there is more of it at the investigator's height than of anything else: Azathoth's rim is two metres from where its clip has it for as long. The fit of its
++ * parts to its skin (body_fit.mjs) looks at it so as well (2027-01-02: for that second he was stopped a metre and a half short of it).
++ */
++
++const TURN = 0.3; // radians it turns...
++const WITHIN = 20; // ...in so many frames...
++const AFTER = [0, 12, 24, 40]; // ...and is looked at so many after
++const STOOD = 60; // frames it has stood before
++const HIS = 2.2; // metres: what is lower than this is at his height
++const TRAILS = 1; // metres that its parts there are off its clip, in the mean: what trails less is fitted well enough by its clips
++
++/** Its poses after a turn to either side, in its own frame, as body_fit.mjs has them; none for a body that does not trail. `own`: its capsules; `chains`: what hangs loose of it, made anew. */
++export function trailPoses({ model, own, chains, api }) {
++  const { createPose, createScratch, sampleClip, boneMatrices, layCapsules } = api;
++  const idle = model.clips.get('idle');
++  const bones = model.bones.length;
++  if (!idle) return [];
++  const [pose, scratch] = [createPose(bones), createScratch(bones)];
++  const [mats, still] = [new Float32Array(bones * 12), new Float32Array(bones * 12)];
++  const [laid, there] = [new Float32Array(own.part.length * 7), new Float32Array(own.part.length * 7)];
++  const poses = [];
++  let [off, many] = [0, 0];
++  for (const side of [1, -1]) {
++    const loose = chains();
++    const last = STOOD + WITHIN + AFTER[AFTER.length - 1];
++    for (let f = 0; f <= last; f++) {
++      const yaw = side * TURN * Math.min(1, Math.max(0, (f - STOOD) / WITHIN));
++      const frame = f % idle.frames;
++      sampleClip(idle, frame, pose);
++      boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw, scale: 1 }, scratch, mats, 0, loose, 1 / 60, f / 60);
++      if (!AFTER.includes(f - STOOD - WITHIN)) continue;
++      const at = { name: 'turned', frame: f, loop: false, lived: true, mats: turnedBack(mats, yaw), morph: Float32Array.from(pose.morph) };
++      poses.push(at);
++      boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, still, 0);
++      layCapsules(own, model, pose, at.mats, 1, laid);
++      layCapsules(own, model, pose, still, 1, there);
++      for (let o = 0; o < there.length; o += 7) {
++        if (Math.min(there[o + 1], there[o + 4]) - there[o + 6] > HIS) continue;
++        off += Math.hypot(laid[o] - there[o], laid[o + 2] - there[o + 2]);
++        many++;
++      }
++    }
++  }
++  return off < TRAILS * many ? [] : poses;
++}
++
++/** The bones `mats` of a body that stands turned by `yaw`, as they are in its own frame. */
++function turnedBack(mats, yaw) {
++  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
++  const out = Float32Array.from(mats);
++  for (let o = 0; o < mats.length; o += 12) for (let k = 0; k < 4; k++) {
++    out[o + k] = mats[o + k] * cos - mats[o + 8 + k] * sin;
++    out[o + 8 + k] = mats[o + k] * sin + mats[o + 8 + k] * cos;
++  }
++  return out;
++}
