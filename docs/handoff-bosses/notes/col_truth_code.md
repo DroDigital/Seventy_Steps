@@ -23,3 +23,5 @@
 - spike.ts: no press() spikes (24 pockets x 6 bosses; 99.9% <46 ms only JIT warm-up): held.
 - pics/greatones_back.png taken but she struck him; needs a better shot of her gown (hem) through him.
 - probe2.ts (no brain): GREAT ONES: he walks in through her gown to the shin inside it: hem .03 m from his axis at knee height, mantle .05-.2, from every side. cthulhu from 1.57: toe of footL .12 m from his axis at .3 m height. lilith from behind: wing skin .07-.3 m from his axis.
+- fightIn.ts <every> <keys> (bot fight 40 s; drawn skin within 15cm of his own middle line .3-1.6 m): GREAT ONES 62.8% of the fight (hem), 2.4 s on end; lilith 3.3% (wing .00), whisperer 3.8% (table, .6 s), cthulhu 1.3%. rest: fightIn.log
+- coop.ts: strikeAt's hysteresis `turned` is keyed by the boss body only (stance.ts:119,136): aim jumps >.3 m in 60 s: hydra 9 alone -> 50 with a 2nd player asked in the same steps, yig 14->98, shoggoth#boss 17->117. (verify companion does call strikeAt)
