@@ -34,15 +34,15 @@ function armed() {
 }
 
 describe('the revolver (docs/IMPACT.md §6: render/audio/gunAudio.ts)', () => {
-  it('a shot is a hammer drawn, then a crack, a push, the slap of the iron and a tail; and the bed gives way under it', () => {
+  it('a shot is a hammer drawn, then the shot, the slap of the iron and a tail; and the bed gives way under it', () => {
     const r = armed();
     r.g.player.ammo = 6;
     startMove(r.a, 'shoot');
     r.run(30);
     expect(r.of('gunCock')).toHaveLength(1);
     expect(r.of('gunCock')[0]!.at).toBeLessThan(PLAYER_MOVES.shoot.shot!.frame);
-    expect(r.of('gunCrack')).toHaveLength(1);
-    expect(sets(shotLayers())).toEqual(['gunCrack', 'gunBody', 'gunDry']);
+    expect(r.of('gunShot')).toHaveLength(1);
+    expect(sets(shotLayers())).toEqual(['gunShot', 'gunDry']);
     expect(r.log.some((x) => x.layers.some((l) => Object.values(GUN_TAIL).some((t) => t.set === l.set)))).toBe(true);
     expect(r.ducks).toHaveLength(1);
   });
