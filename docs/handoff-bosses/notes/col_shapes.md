@@ -35,3 +35,4 @@
 - all baked but cthulhu (bf) and azathoth (bg), zann+haunter being rebaked (bh). Table: python3 shapes/table.py [--md]. Worst left: shub stagger .44, shunned .45 (mould on the floor), shoggoth .37, martins .21, bokrug idle sunk 8.6%. Nothing committed yet.
 - 07:3x azathoth baked (429 caps), cthulhu rebaking (bi.log); bands before running: bands.sh tree0 b0 (b0_<id>.txt); then bands.sh /home/user/ss_col b1. dev server of tree0 on 5391 (pid in shapes/v0.pid): stop at the end.
 - 08:xx own capsules are now drawn in by the flat plan of EVERY pose (was 11 poses): bokrug idle sunk 8.6>.2. Final bakes: batches j (azathoth shub cthulhu yog ghatanothoa hastur) and k (rest): bj.log bk.log. Then measure all into s1.jsonl (rm first).
+- bands before done (b0_*.txt), after running (bands.sh /home/user/ss_col b1). azathoth air 3.09>.61 final.

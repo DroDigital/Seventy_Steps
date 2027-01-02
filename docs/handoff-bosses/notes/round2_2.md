@@ -4,3 +4,4 @@ was files: scratchpad/was_r2b/<id>.ts; films: film/round2/b/
 - dodge, turn: already mended by engine. To do: ahead (heave of the clip damped), stagger's drop, hood rim on floor-hand wounds, stand (arms hold), nyar_howl/fist flap.
 - nyar_e DONE+committed: wounds quicker (slow .72, holds .3), hood no longer bows through its rim, hand4/5 wag, hand8/9 affronted tall, cape = long hand flicks; 2 habits (feels floor). Films ny_w2, ny_hab, ny_hab2, ny_flap (flap is the clips' cape, same before). ahead/dodge/turn/stagger: now equal or more than clip (probe). Tools: r2b/habit.sh, r2b/probe.mjs
 - high_priest_eldritch DONE+committed: veil bends (was blown over crown), death head out. dodge/stagger ok by engine; waist tube = clip+model. Films hp_2 (was), hp_3, hp_4
+- zkauba_eldritch DONE+committed: wounds redone bold (zk_w2, zk_w3 was), aside own; turn/stagger by engine; clock in death = clip
