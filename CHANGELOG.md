@@ -28,6 +28,7 @@ player would notice, newest first. Versions before 1.0 were never released.
   them. Hammer strike, roll or guard to wrench free, or hold the dodge button down. Torn loose, a lesser enemy reels and is open; held to the end, you are thrown or let fall.
   It is rare: no two of a pack seize you one after the other, and whoever has had you waits a good while before it tries again.
 - **You see what has you.** When something takes hold of you, the camera steps to the side, so that your own back does not hide its hands and its face. When it is as tall as a house, the camera draws back and comes round, so that you and it are both in the picture. And the camera no longer dips under the water of a flooded fight when it looks up at something tall.
+  A horror's false doubles are gone for as long as the true one has hold of you. And before the polyps' half-seen arms close, the air draws in toward them: that is when to roll.
 - **Enemies hit as hard as they ought to.** A moon-beast, a ghast or the thing in the cave takes a good part of your health with one blow; a light blow in the last moment of their swing no longer stops it. One alone is
   worth your attention. The first hours rose the least, and three together cost less than three times one.
 - **The land is no longer empty between its places.** You meet somebody every minute's walk or sooner, mostly one alone, about its own business: feeding, keeping watch, crossing your way. You see it from far off and may go
