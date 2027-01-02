@@ -1,17 +1,11 @@
-Mend what the last judges and the last code review found
+The tall man's clean coat, and the picture store's test reads real answers
 
-The judges held 36 forms against the game as it was. Mended in the
-generator's own pictures and dressed again: Hastur's brow, the serpents of
-Mother Hydra, Tsathoggua's left eye, Shub-Niggurath's ropes, Rhan-Tegoth's
-third eye, the thing in the shunned house, the serpent man's tail, the
-shoulders of the High Priest's second body, Azathoth's domes, Erich Zann
-with his curtains and the wood of his window, and Carter's waistcoat.
-
-The code review: the picture beside the gore setting waits for its
-creature's own picture and is drawn anew; a slow line no longer makes the
-game give a picture up and begin it again for ever; six photographing tools
-no longer lose a creature's lit marks; the dressing tool takes a creature
-that has no hurt shape yet.
+- The tall man of the endings was spattered with black: the colour his coat takes from what the
+  investigator strikes was never set, and an unset one counts as full. It starts at none now.
+- The pictures are read piece by piece since the last commit, and the test of their store still
+  handed over an answer with nothing to read in it. It gives real answers now.
+- Shub-Niggurath's ropes gleam as they did, and the loose rootlets on them are no white pipes.
+- A photographing tool says so when it is sent to a place outside the realm.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX

@@ -7,6 +7,7 @@ what her hair is like has to be in the picture: the light that was painted on it
 from __future__ import annotations
 
 import numpy as np
+from scipy import ndimage
 
 from wear_retouch import ramp
 
@@ -34,9 +35,21 @@ def _leg(p):
     _lit(p, 0.18, 0.30, 1.8).dye(BURNT, 0.50)
 
 
+def _loose(p, to):
+    """The rootlets that hang loose about the rope came an even dull grey, and made stronger each was a white splinter: what is light over the whole of an
+    island of the picture is taken down to `to`, and the gleams on it stay."""
+    island, count = ndimage.label(p.laid)
+    for k, place in enumerate(ndimage.find_objects(island, count), 1):
+        on = island[place] == k
+        even = np.percentile(p.L[place][on], 40)
+        if even > to:
+            p.L[place][on] = np.maximum(p.L[place][on] - (even - to), 0.35 * p.L[place][on])
+
+
 def _rope(p):
     """Wet: the gleams on it are the brightest she has, and white, for a wet light takes no colour from what is under it: by the moon they are all that is
     seen of the rope that hangs before her."""
+    _loose(p, 0.11)
     _lit(p, 0.13, 0.27, 2.6, bright=0.90, over=3.7)
     gleam = ramp(0.40, 0.62, p.L)
     p.dye(BURNT, 0.55 * (1.0 - gleam)).ab *= (1.0 - 0.7 * gleam)[..., None]
