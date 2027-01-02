@@ -11,8 +11,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng, type Rng } from '../core/rng';
 import type { LightKind } from '../data/tuning';
 import type { Prop } from '../world/props';
-import { formOf, lookOf, type Weights } from '../data/propLooks';
+import { formOf, lookOf, type PillarForm, type RockForm, type Weights } from '../data/propLooks';
 import { landmarkPieces } from './landmarkShapes';
+import { isOwnStone, ownStone } from './ownStones';
 import { pineOf } from './pineForms';
 import { rockOf } from './rockForms';
 import { bushOf, logOf, stumpOf } from './shrubForms';
@@ -224,6 +225,8 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
   const rng = createRng(p.seed);
   const look = lookOf(region);
   const form = <F extends string>(w: Weights<F>, fallback: F): F => formOf(w, createRng(p.seed * 31 + 7)(), fallback); // its own draw, so the form's builder draws as it would
+  if (p.kind === 'tower' && look.landmark) return ownStone(look.landmark, p, c);
+  if (isOwnStone(p.form)) return ownStone(p.form, p, c); // (2027-01-02: what the strange lands are built up of)
   switch (p.kind) {
     case 'tree': { // round 125: the library's, modelled in Blender (render/floraKit.ts); the old forms while it is not read
       const f = (p.form ?? form(look.trees, 'dead')) as Parameters<typeof treeOf>[0];
@@ -233,10 +236,14 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
       const f = (p.form ?? form(look.pines, 'fir')) as Parameters<typeof pineOf>[0];
       return floraProp('pine', f, p, look, region) ?? pineOf(f, p, rng, look);
     }
-    case 'rock':
-      return rockOf(form(look.rocks, 'boulder'), p, rng, c, look);
-    case 'pillar':
-      return pillarOf(form(look.pillars, 'round'), p, rng, c);
+    case 'rock': {
+      const f = form<RockForm>(look.rocks, 'boulder');
+      return f === 'drum' ? ownStone(f, p, c) : rockOf(f, p, rng, c, look);
+    }
+    case 'pillar': {
+      const f = form<PillarForm>(look.pillars, 'round');
+      return f === 'pipe' ? ownStone(f, p, c) : pillarOf(f, p, rng, c);
+    }
     case 'monolith':
       return monolithOf(form(look.monoliths, 'slab'), p, rng, c, look);
     case 'grave':

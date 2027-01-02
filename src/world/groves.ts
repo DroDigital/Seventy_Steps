@@ -15,11 +15,12 @@ import { gladeSpot, type Glade } from './gladeSpots';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
 import { inlandWater } from './inlandWater';
 import { offHeart } from './landHeart';
+import { layCompanies } from './companies';
 import { makeProp, type Prop } from './props';
 import { strandAt, surface } from './terrain';
 import { rowBy } from './traces';
 import { regionAt, regionRect } from './worldMap';
-import type { SpawnPoint } from './placements';
+import { worldLayout, type SpawnPoint } from './placements';
 import { shutFront } from './shutInHouse';
 import { clearSight } from './shutInSight';
 
@@ -74,10 +75,13 @@ function standing(props: readonly Prop[]) {
   return { add, clear };
 }
 
-/** The trees and the solid stands a realm is planted with. */
+/** Where one stands still in a realm and looks at its sky: its gates and its signs. */
+const eyesOf = (region: string): readonly XZ[] => [...worldLayout().gates, ...worldLayout().signs].filter((q) => q.region === region);
+
+/** The trees and the solid stands a realm is planted with, and what it is built up of (world/companies.ts). */
 export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
   const planting = PLANTINGS[region.id];
-  if (!planting || (!planting.groves && !planting.solids?.length)) return [];
+  if (!planting || (!planting.groves && !planting.solids?.length && !planting.companies?.length)) return [];
   const rect = regionRect(region);
   const rng = createRng((hash2(rect.x0, rect.z0, WORLD.seed + 7701) * 4294967296) >>> 0);
   const km2 = ((rect.x1 - rect.x0) * (rect.z1 - rect.z0)) / 1e6;
@@ -156,6 +160,7 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
     }
   };
 
+  if (planting.companies) layCompanies(planting, rect, { fit, put, roads: ground.roads, eyes: eyesOf(region.id) });
   for (const g of grovesOf(planting)) {
     /** Whether a tree of these stands so far from the realm's heart. */
     const so = (x: number, z: number): boolean => !g.off || rng() < liked(g.off, offHeart(planting, x, z));

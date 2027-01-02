@@ -17,6 +17,8 @@ import { KN_YAN } from './plantings/kn_yan';
 import { PROVIDENCE } from './plantings/providence';
 import { RLYEH } from './plantings/rlyeh';
 import { MOUNTAINS } from './plantings/mountains';
+import { COURT_CENTRE } from './plantings/court_centre';
+import { PIPING_DARK } from './plantings/piping_dark';
 import { PNAKOTUS } from './plantings/pnakotus';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
@@ -151,6 +153,34 @@ export interface Solid {
 }
 
 /**
+ * What a strange land is built up of, over the stones its plan strews (2027-01-02, asked: "why do all the regions look so empty ?"; docs/FLORA_OUTER.md): things of its own (render/ownStones.ts), by companies
+ * that were one thing once, and not one by one. World/companies.ts lays them, before the groves and the sculpts.
+ */
+export interface Company {
+  /** As what the world holds it (its solid, its tread, its sound), and what it is drawn as. */
+  readonly kind: 'pillar' | 'monolith' | 'rock' | 'log' | 'tower';
+  readonly form: string;
+  /**
+   * Where a company stands: beside the roads, now on the one hand and now on the other, one to every so many metres of them, its middle so far from their edge; or on rounds about the realm's `heart`, from
+   * the first radius to the last (each so much farther out than the one before), that share of each round, in long stretches; or so many of them round every gate and sign, so far from it (what one sees first);
+   * or anywhere, so many companies to a square kilometre.
+   */
+  readonly by: { readonly roads: number; readonly off: readonly [number, number] } | { readonly about: number; readonly off: readonly [number, number] } | { readonly rounds: readonly [first: number, last: number, apart: number]; readonly share: number } | { readonly per: number };
+  /** How many to a company: in a row, each taller than the one before (`rank`); in a curve open to what it faces (`bow`); close about the first, which is the tallest (`heap`); what lies, side by side (`raft`). */
+  readonly many: readonly number[];
+  readonly set: 'rank' | 'bow' | 'heap' | 'raft';
+  /** Metres from one to the next. */
+  readonly step: number;
+  /** How tall, from the lowest to the tallest; half its breadth, and half its depth (none: it is round), for each metre of that, and the least and the most of the breadth. */
+  readonly tall: readonly [number, number];
+  readonly wide: number;
+  readonly deep?: number;
+  readonly within?: readonly [number, number];
+  /** What its front is turned to: the realm's `heart`, or the nearest road. Without it each its own way. */
+  readonly faces?: 'heart' | 'road';
+}
+
+/**
  * What lies under the land and is told by what grows over it, as a field tells where a wall stood: a town's blocks, square, all turned one way, a street between each two and the next. Of their walls a share is
  * seen, and of each of those not every metre (world/traces.ts).
  */
@@ -194,13 +224,16 @@ export interface Planting {
   readonly traces?: Traces;
   /**
    * How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. `one`: the floor keeps to the
-   * bands of what stands in it, so that each is a bed.
+   * bands of what stands in it, so that each is a bed. `swirl`: they follow no slope, but run about the realm's `heart` as the arms of a whirl do, so many of them, `apart` metres from each to the next outward.
    */
-  readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number; readonly one?: true };
+  readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number; readonly one?: true; readonly swirl?: { readonly arms: number; readonly apart: number } };
   readonly glades?: Glades;
   /** One planting of trees, or several of different kinds and places. */
   readonly groves?: Groves | readonly Groves[];
   readonly solids?: readonly Solid[];
+  readonly companies?: readonly Company[];
+  /** The great thing in the sky that nothing of the `companies` may hide from a road, a gate or a sign: its bearing (radians), how far to either side of that, and how high over the eye its lower edge is (metres to one). */
+  readonly sight?: { readonly at: number; readonly half: number; readonly low: number };
   readonly climbs?: Climbs;
   /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
   readonly marsh?: number;
@@ -252,7 +285,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS, piping_dark: PIPING_DARK, court_centre: COURT_CENTRE }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */

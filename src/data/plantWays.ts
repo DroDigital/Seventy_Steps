@@ -21,7 +21,7 @@ export const WAY = {
   /** As what wind it stands bent; how long a stretch of it must be out of sight before it has changed; how much of a stretch is one (metres); how far apart its hours are (seconds of the wind's). */
   stilled: { wind: 2.1, unseen: 0.6, cell: 32, hours: 7.3, least: 0.55 },
   /** Metres the face of a stem swells by, and the stem grows by of its lean; how the breath goes over the beds (to a metre of the land, x and z), up the stem (to a metre), and how fast. */
-  breathed: { swell: 0.055, tall: 0.5, over: [0.13, 0.085], up: 1.5, pace: 0.85, sharp: 4 },
+  breathed: { swell: 0.07, tall: 0.6, over: [0.13, 0.085], up: 1.5, pace: 0.85, sharp: 4, pale: [0.84, 1.5] }, // `pale`: its colour before and as the breath is in it, as corn is silver where the wind goes
   /** How it hangs in what it hangs in; metres a globe bobs. The light: how often it goes along a string (to a second), how long it waits at the end, how narrow it is, and what is left where it is not. */
   counted: { pace: [0.61, 0.47], k: [1.6, 1.2], bob: 0.05, count: 0.13, rest: 1.35, narrow: 9, dim: 0.13 },
   /** Metres the beat goes out between one and the next; how much it treads outward and aside, and sinks of its height; metres a stretched skin gives when it is struck; and how many never have the beat.

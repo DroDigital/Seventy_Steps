@@ -32,8 +32,9 @@ export const RELIEF: Readonly<Record<string, Relief>> = {
   cloud_summit: r(18, 160, 0.6, 0.25), // the summit's broken shoulders
   black_wood: r(10, 130, 0.1, 0.3), // the wood heaves like a body
   pale_lattice: r(3, 220, 0, 0.6),
-  piping_dark: r(7, 150, 0.4, 0.4),
+  piping_dark: r(13, 115, 0.6, 0.25), // ridges that the pipes stand along (2027-01-02: it lay all but flat)
   spheres: r(4, 240, 0, 0.6),
+  court_centre: r(7, 150, 0.2, 0.35), // a floor that has been danced out of true
 };
 
 /** How far into a town its streets are kept level: wholly within `inner` of its radius, the hills' full height beyond `outer`. */

@@ -52,20 +52,27 @@ and not one gone further. Leaves six-sided, or grown in six-sided plates. The fl
 each ring tells a clock. Nobody sees it change; he looks away and back, and it leans the other way. Palette: bone, chalk, grey-lilac, glass-blue, one dull gold heart. Forms: plate-shrub, hanging leaves, seed-sphere,
 the hours (as variants or forms of their own, set by a ring glade), six-sided moss, comb-like lichen on the cells' edges, bent stalk. It is the brightest place: keep the growth's shadow side dark enough to read.
 
-**The Piping Dark: what is played.** The reed-bed. Reeds taller than a man in beds with channels between, in ranks by length like the pipes of an organ; holes down them as if for fingers; the cut ones bleed dark at the
-end. Organ stalks with a slit mouth and a lip; horn flowers that turn to where the breath comes from; low ocarina gourds with holes; bladder-weed that fills and empties. The breath comes over the beds in a slow wave
-and they swell as it goes up them. Palette: bone, straw, black-brown, dried blood at the cuts and in the horns' throats. Forms: reed (3 lengths), cut reed, organ pipe cluster, horn flower, gourd, bladders, rush mat,
-fallen pipes. Sound: the place's own piping is there already; do not add to it.
+**The Piping Dark: what is played.** (Planted 2 January 2027: `data/plantings/piping_dark.ts`, `render/planting/forms/piping_dark.ts`.) The reed-bed, and one thing all of it is: hollow. Reeds of a man's height and half as
+much again in beds, each bed of its own length, in ranks as an organ's pipes stand, jointed, holed down the front as if for fingers, and bleeding dark at the cut; bare clinker for channels between the beds; rounds where
+they were cut, all stubs, with an organ stalk left in the middle. Horn flowers with dried blood in their throats, every one turned to where the breath comes from (`combed`); gourds holed as an ocarina is; bladders;
+rushes; what was cut and let lie, for a mat. The stone grew so too (`companies`; the forms in `render/ownStones.ts`): cliffs of pipes six to seventeen metres high in two ranks with a slit and a lip to each, rows of five to
+nine like a shepherd's, each longer than the one before, fallen ones one can look into, and for landmarks bundles of pipes as high as a tower. Ridges for them to stand along (`relief`: 13 m where it was 7).
+Motion `breathed`: a slow wave comes over the beds, and each stem swells from its foot up, and pales, as it goes through. Palette: bone, straw, black-brown, dried blood; what swells on the ground is grey, so that nothing is yellow.
+
 
 **The Gate of Spheres: what is counted.** Everything is globes, and there is no up in it: strings of globes, each a little larger than the one before, that rise out of the black water and bend over; heaps of globes like
 spawn; a globe on a stalk that holds smaller ones in it; flat round pads on the water with a bead of water on each. Oil colours on black glass, pearl and teal, drawn from the realm's own globes (find how they are
 shaded: no second way of it). The light runs up a string, one globe at a time, and starts again. Strings stand in arcs of growing size round the gates. Palette: black, teal, pearl, a film of rose and gold under .2 of
 saturation. Forms: string (3 lengths; a globe's place in it goes into the bough's phase, 0..1), heap, cluster, lensed globe, pad, bead-moss, single great globe half sunk.
 
-**The Court at the Centre: what dances.** The growth stands in rings and spiral arms about the middle as if it had been swept round, sparse and ankle-low within the court, denser and taller the further out, never taller
-than a man's waist on any line to the hole. Burnt white on the side that faces the middle and black behind. Limp black wings on stalks that flop, drum-skins stretched over hollow roots, a thin-legged thing that treads
-from foot to foot, whips with a tassel, ash-rosettes. All of it treads to the slow drum, outward from the middle in rings, and some have lost the beat. When the dreamer's dance is stopped, they stop (one clock with the
-court). Palette: soot, char, ash white, dull red at the edges only. Forms: wing-plant, drum cap (3 sizes), treader, whip, ash rosette, cinder moss, curled husk.
+**The Court at the Centre: what dances.** (Planted 2 January 2027: `data/plantings/court_centre.ts`, `render/planting/forms/court_centre.ts`.) All of it is laid about Azathoth (`heart`): the growth in three arms that turn round
+him, 27 metres from one to the next (`bands.swirl`), bare slag between; ankle-low where he is, knee-high by a hundred metres, over a man's head beyond that. One thing all of it is: skin over something thin. Wing-plants
+with two or three limp wings, torn at the hem; drums with a laced hide and a sagging skin; drums on six straws of legs, that tread; whips that bow over to him with a tassel at the end; rosettes burnt to ash at their
+tips, husks, a crust of cinder. What was built is his as well (`companies`): the seats of a round court on rounds about him, one step to six, broken; companies of ribs, five to fifteen metres, that lean to him; drums as
+broad as a cart, by threes, some burst. All of it ash-white on the side that looks to him and black behind, so that the land is pale to one who walks away from him and black to one who comes. Nothing stands before the
+hole in the sky as one sees it from a road, a gate or the sign (`sight`: nothing of them within 15 degrees of it that is higher than its lower edge). Motion `danced`: to the slow drum, outward from him in rings; the skins shake
+when they are struck; some have lost the beat; one clock with the boss's. Palette: soot, char, ash white, a dull red at the edges.
+
 
 **How to judge.** `node tools/plant_studio.mjs <out> ... "<x>,<z>,<yaw>"` for the land, `--alone <region> <form>` for a form, `/stands=<id>` to see a sculpt there, `--frames 6 --gap 500` for the way (in the stilled land
 one must look away: two views in one run, then the first again), and the running game (`tools/plant_shots.mjs`) at the play camera for the last word.
@@ -91,6 +98,8 @@ own idea; whoever plants a place does this with it:
 - **Plus what lives there**: the small lives and the air's own motes, where the place has any.
 - Fair still: roads, gates, signs, camps and arenas clear; foes seen; the great thing in the sky seen from the road. What each costs is measured.
 - Count again at the end (props to a hectare, and the same views as before): at least what the other realms have.
+
+**Built since** (2 January 2027, `companies`): the Piping Dark holds 126 things to a hectare where it held 68, the Court at the Centre 94 where it held 46, most of them three metres high or more and none standing alone.
 
 **And the realms planted already** (the author, the same day: "and all the other regions?"). Their ground is closed; what is thin in some is the middle and the back of the picture. What stands over two metres, to a hectare, before the plantings' own
 tall growth: Vermont 97, the Dreamlands 61, Dunwich 60, Miskatonic and Arkham 59, K'n-yan and Providence 48, Yuggoth 47, R'lyeh 42, **Innsmouth 20, Pnakotus 20, the Mountains 10**. Those three stay wide, as their tales have them, but get great shapes

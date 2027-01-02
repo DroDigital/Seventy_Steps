@@ -358,7 +358,7 @@ ${UNDER_COAT_PLACE}
 #ifdef USE_COLOR
   tint = color;
 #ifdef PLANTED
-  tint *= PLANT_TINT; // (written at a share of itself: render/planting/stamp.ts)
+  tint *= PLANT_TINT * wayPale(aWind, (modelMatrix * vec4(aRoot.xyz, 1.0)).xyz); // (written at a share of itself: render/planting/stamp.ts)
 #endif
 #endif
 #ifdef USE_INSTANCING_COLOR
