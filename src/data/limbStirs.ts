@@ -28,7 +28,7 @@ export const STIR_DEFS: Readonly<Record<StirKind, StirDef>> = {
   snuff: { worth: 'nuisance', frames: 128, does: 34, often: 1, from: 3 }, // its tip over the lantern, and there is no light; and there is again
   topple: { worth: 'nuisance', frames: 74, does: 26, often: 1.6, from: 3, still: true }, // a bottle or a jar he passes is on the floor
   knock: { worth: 'nuisance', frames: 124, does: 34, often: 0.8, from: 3, still: true }, // three raps on a wall, as if somebody were to open
-  fetch: { worth: 'help', frames: 62, does: 24, often: 1.4, from: 3 }, // what lay there is his, a moment before his hand was
+  fetch: { worth: 'help', frames: 88, does: 24, often: 1.4, from: 3 }, // what lay there is his, a moment before his hand was
   warn: { worth: 'help', frames: 96, does: 20, often: 0.9, from: 4 }, // it has turned round, and points at something that has not seen him yet
   feel: { worth: 'none', frames: 190, does: 30, often: 1, from: 3, still: true }, // along a wall, a pane, a door: what sort of a place is this
   point: { worth: 'none', frames: 200, does: 52, often: 1, from: 3 }, // all its length toward the place between Hydra and Argo Navis

@@ -69,7 +69,7 @@ function toppleWay(x: Stir, m: Mark): Place[] {
   const a = own(x.seed, 1);
   return [
     ...begins(74, 0.6), [13, m.left + 10 * a, Math.max(0.45, m.far - 0.24), m.high + 0.08, 1], [at - 4, m.left + 6 * a, Math.max(0.45, m.far - 0.2), m.high + 0.03, 1], [at, m.left, m.far + 0.02, m.high, 1], [at + 4, m.left - 2 * a, m.far + 0.1, m.high - 0.04, 1],
-    [at + 9, m.left + 8, 0.62, m.high * 0.6 + 0.3, 1], [at + 20, 74, 0.5, 0.6, 0.6], [STIR_DEFS.topple.frames, ...HANG, 0],
+    [at + 10, m.left + 14, 0.86, m.high * 0.6 + 0.42, 1], [at + 22, 84, 0.78, 0.6, 0.6], [STIR_DEFS.topple.frames, ...HANG, 0],
   ];
 }
 
@@ -78,16 +78,16 @@ function knockWay(x: Stir, m: Mark): Place[] {
   const at = STIR_DEFS.knock.does;
   const high = m.high + 0.12 * own(x.seed, 1);
   const way: Place[] = [...begins(80, 0.9), [at - 12, m.left + 12, m.far - 0.3, high + 0.1, 1]];
-  for (const r of RAPS) way.push([at + r - 5, m.left + 2, m.far - 0.2, high + 0.05, 1], [at + r, m.left, m.far - 0.02, high, 1], [at + r + 3, m.left + 1, m.far - 0.1, high + 0.03, 1]);
+  for (const r of RAPS) way.push([at + r - 6, m.left + 7, m.far - 0.32, high + 0.14, 1], [at + r, m.left, m.far - 0.02, high, 1], [at + r + 3, m.left + 1, m.far - 0.1, high + 0.03, 1]);
   const last = at + RAPS.at(-1)!;
   return [...way, [last + 12, m.left + 4, m.far - 0.13, high + 0.02, 1], [last + 34, m.left + 5, m.far - 0.12, high + 0.03, 1], [STIR_DEFS.knock.frames, ...HANG, 0]];
 }
 
-/** Down onto it and up again to his own left hand with it. */
+/** Down onto it, and into the breast of his coat with it. */
 function fetchWay(x: Stir, m: Mark): Place[] {
   const at = STIR_DEFS.fetch.does;
   const a = own(x.seed, 1);
-  return [...begins(76, 0.5), [at - 9, m.left + 15 * a, m.far * 0.8, 0.42, 1], [at, m.left, m.far, m.high + 0.05, 1], [at + 4, m.left, m.far - 0.04, m.high + 0.06, 1], [at + 14, (m.left + 60) / 2, 0.6, 0.62, 1], [at + 24, 64, 0.38, 0.82, 0.8], [STIR_DEFS.fetch.frames, ...HANG, 0]];
+  return [...begins(76, 0.5), [at - 9, m.left + 15 * a, m.far * 0.8, 0.42, 1], [at, m.left, m.far, m.high + 0.05, 1], [at + 4, m.left, m.far - 0.04, m.high + 0.06, 1], [at + 14, 52, 0.66, 0.78, 1], [at + 25, 24, 0.36, 1.2, 1], [at + 34, 22, 0.33, 1.16, 1], [at + 48, 50, 0.62, 0.95, 0.8], [STIR_DEFS.fetch.frames, ...HANG, 0]];
 }
 
 /** Round to it in one go, and then as stiff as a dog's nose. */
@@ -110,11 +110,11 @@ function feelWay(x: Stir, m: Mark): Place[] {
   return [...way, [STIR_DEFS.feel.frames - 22, m.left + 6, m.far - 0.2, 0.7, 0.6], [STIR_DEFS.feel.frames, ...HANG, 0]];
 }
 
-/** It rises, and rises, until all of it is one line; holds so; and is let down as if somebody had sighed. */
-function pointWay(x: Stir, m: Mark): Place[] {
+/** It rises, and rises, beside him, until all of it is one line, and leans (`LEANS`) to where the place is; holds so; and is let down as if somebody had sighed. */
+function pointWay(x: Stir): Place[] {
   const at = STIR_DEFS.point.does;
   const a = own(x.seed, 1);
-  return [...begins(80, 0.7), [24, 78 + (m.left - 78) * 0.4, 0.75, 1.15, 0.9], [at - 10, m.left + 8 * a, 1.05, 1.95, 1], [at, m.left, 1.22, 2.3, 1], [at + 40, m.left + 1.5, 1.3, 2.42, 1], [at + 82, m.left - 1, 1.3, 2.4, 1], [at + 104, m.left + 10, 1.0, 1.5, 0.7], [at + 126, 72, 0.65, 0.66, 0.35], [STIR_DEFS.point.frames, ...HANG, 0]];
+  return [...begins(80, 0.7), [24, 84 + 6 * a, 0.72, 1.1, 0.9], [at - 10, 82, 0.5, 1.85, 1], [at, 80, 0.44, 2.14, 1], [at + 40, 78, 0.42, 2.26, 1], [at + 82, 80, 0.43, 2.22, 1], [at + 104, 84, 0.66, 1.45, 0.7], [at + 126, 74, 0.65, 0.66, 0.35], [STIR_DEFS.point.frames, ...HANG, 0]];
 }
 
 /** Down to the face, and over the eyes from the brow, first the one and then the other. */
@@ -122,23 +122,24 @@ function closeWay(x: Stir, m: Mark): Place[] {
   const at = STIR_DEFS.close.does;
   const a = own(x.seed, 1);
   return [
-    ...begins(74, 0.5), [at - 18, m.left + 10 * a, m.far * 0.8, m.high + 0.34, 1], [at - 4, m.left + 3, m.far + 0.05, m.high + 0.07, 1], [at + 8, m.left + 2, m.far - 0.04, m.high + 0.03, 1], [at + 18, m.left + 1, m.far, m.high + 0.12, 1], [at + 28, m.left - 3, m.far + 0.05, m.high + 0.06, 1],
-    [at + 40, m.left - 3, m.far - 0.04, m.high + 0.03, 1], [at + 62, m.left, m.far - 0.05, m.high + 0.13, 1], [at + 84, 64, 0.62, 0.5, 0.5], [STIR_DEFS.close.frames, ...HANG, 0],
+    ...begins(74, 0.5), [at - 20, m.left + 10 * a, m.far * 0.8, m.high + 0.42, 1], [at - 4, m.left + 5, m.far + 0.1, m.high + 0.1, 1], [at + 9, m.left + 4, m.far - 0.06, m.high + 0.02, 1], [at + 19, m.left + 1, m.far - 0.02, m.high + 0.2, 1], [at + 29, m.left - 5, m.far + 0.1, m.high + 0.09, 1],
+    [at + 42, m.left - 5, m.far - 0.06, m.high + 0.02, 1], [at + 54, m.left - 2, m.far - 0.1, m.high + 0.16, 1], [at + 70, m.left + 2, m.far * 0.82, m.high + 0.3, 1], [at + 86, 70, 0.7, 0.56, 0.5], [STIR_DEFS.close.frames, ...HANG, 0],
   ];
 }
 
-/** Both their ends before his breast, round each other; the one stops, and is nudged. */
+/** Both their ends beside him, where whoever walks behind him sees it, round each other; the one stops, and is nudged. */
 function fidgetWay(x: Stir, k: number): Place[] {
   const long = STIR_DEFS.fidget.frames;
-  const way: Place[] = k ? [[0, 40, 0.34, 1.2, 0], [STILL, 40, 0.34, 1.2, 0]] : begins(70, 0.8);
+  const [left, far, high] = [106, 0.66, 1.04];
+  const way: Place[] = k ? [[0, 120, 0.5, 1.3, 0], [STILL, 120, 0.5, 1.3, 0]] : begins(96, 0.8);
   let turn = k ? Math.PI : 0;
   for (let t = 24; t < long - 36; t += 11) {
     const stops = hash2(x.seed, Math.floor(t / 33), 41) < 0.33;
     turn += stops ? (k ? 0.5 : 0.05) : 0.95 + 0.3 * own(x.seed, t);
-    const r = stops && k ? 0.05 : 0.085;
-    way.push([t, 42 + (r / 0.46) * 57 * Math.cos(turn), 0.46 + 0.03 * Math.sin(turn * 0.6), 1.06 + r * Math.sin(turn), 1]);
+    const r = stops && k ? 0.06 : 0.11;
+    way.push([t, left + (r / far) * 57 * Math.cos(turn), far + 0.05 * Math.sin(turn * 0.6), high + r * Math.sin(turn), 1]);
   }
-  return [...way, [long - 14, k ? 46 : 64, 0.44, k ? 1.15 : 0.8, 0.4], k ? [long, 40, 0.34, 1.2, 0] : [long, ...HANG, 0]];
+  return [...way, [long - 14, k ? 118 : 90, 0.6, k ? 1.15 : 0.8, 0.4], k ? [long, 120, 0.5, 1.3, 0] : [long, ...HANG, 0]];
 }
 
 /** Where a way is at the frame `at`: [left, out, high, hold], past each place at speed. */
@@ -157,6 +158,9 @@ export function placeOn(way: readonly Place[], at: number, into: [number, number
   }
   into[3] = p[4] + (q[4] - p[4]) * u;
 }
+
+/** Metres its end leans to the place among the stars. */
+const LEANS = 0.55;
 
 /** Metres of the loop in which each goes to what is near. */
 const BOWS: Partial<Record<Stir['kind'], number>> = { snuff: 0.42, topple: 0.34, knock: 0.36, fetch: 0.3, feel: 0.36, close: 0.34, fidget: 0.3 };
@@ -192,7 +196,6 @@ export function createLimbStirs(g: Game): LimbStirs {
       else end.set(from.x, ground + 0.9, from.z);
       return seen(end.x, end.y, end.z);
     }
-    if (x.kind === 'point') return { left: (wrap(CLAIM.bearing - yaw) * 180) / Math.PI, far: 1.3, high: 2.4 };
     const c = g.ecs.c;
     const [to, body] = x.target === null || x.kind === 'fetch' ? [] : [c.transform.get(x.target)?.pos, c.body.get(x.target)];
     if (to && body) {
@@ -210,14 +213,18 @@ export function createLimbStirs(g: Game): LimbStirs {
     const lets = x.over < 0 ? 1 : 1 - smooth(x.over / 20);
     placeOn(way, x.at + LEAD.ahead, at);
     const hold = at[3] * lets;
-    now.copy(put(f, yaw, ground, q.aim));
+    put(f, yaw, ground, q.aim);
+    const leans = x.kind === 'point' ? LEANS * smooth((x.at - 22) / 34) * smooth((STIR_DEFS.point.frames - 30 - x.at) / 40) : 0;
+    q.aim.x += leans * Math.sin(CLAIM.bearing);
+    q.aim.z += leans * Math.cos(CLAIM.bearing);
+    now.copy(q.aim);
     placeOn(way, x.at - 1, at);
     put(f, yaw, ground, was);
     q.by.subVectors(was, now); // (its end comes the way it goes, and the rest of it is behind that)
     const quick = q.by.length();
     q.by.y += x.kind === 'snuff' || x.kind === 'close' ? 0.25 : 0.1 + 0.2 * Math.max(0, 0.1 - quick); // (down onto a flame, and onto a face)
     if (x.way) q.by.x += 0.1 * x.way.x, q.by.z += 0.1 * x.way.z;
-    if (x.kind === 'point') q.by.set(-Math.sin(CLAIM.bearing) * 0.6, -0.75, -Math.cos(CLAIM.bearing) * 0.6);
+    if (x.kind === 'point') q.by.set(-Math.sin(CLAIM.bearing) * 0.5, -0.85, -Math.cos(CLAIM.bearing) * 0.5);
     if (x.kind === 'warn') q.by.y = 0;
     q.by.normalize();
     const hard = x.kind === 'strike' || (x.kind === 'topple' && x.at > 20 && x.at < 40) || x.kind === 'fetch' || x.kind === 'knock';

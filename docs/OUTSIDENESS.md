@@ -449,8 +449,8 @@ The model is a creature's of limbs only, driven from his joints each frame (`ren
 | I | **An Intuitive Knack** `[dwh]` | what lies hidden within 12 m gives one low note, once | **Rest**: "where Nyarlathotep went, rest vanished" `[n]` | a sign mends the mind to 90 of 100, **until he tells anybody the truth**. *I told him. I slept.* |
 | II | **Sights Which Others Saw Not** `[n]` | hidden places show in the dark, and so does whatever lies in wait | **The Dogs** `[b]` | what hunts hears him a quarter farther; dogs bark; the horse shies once at mounting |
 | III | **Strange Confidence** `[dwh]` | the first blow of any fight does not stagger him | **The Lamp**: "banished by strong light" `[hd]` | lamplight mends the mind half as fast |
-| IV | **Life and Age Preserved** `[dwh]` | wounds close by themselves to half, out of a fight | **His Folk and Friends** "are now an alien throng" `[p289]` | prices a fifth higher, shorter words; now and then a man in tweed stands where a name stood; above half his health a dose does half: it was made for a body of our sort |
-| V | **A Sense That Is Not Sight** `[hd]` | he sees what is near without a lamp; his blows weigh an eighth more | **The Day** `[hd]` | he takes a tenth more, a quarter more from fire; silver burns the hand that loads it |
+| IV | **Life and Age Preserved** `[dwh]` | wounds close by themselves to half, out of a fight | **His Folk and Friends** "are now an alien throng" `[p289]` | prices a fifth higher, shorter words; now and then a man in tweed stands where a name stood; a dose he takes while he is above half his health does half: it was made for a body of our sort |
+| V | **A Sense That Is Not Sight** `[hd]` | he sees what is near without a lamp; his blows weigh an eighth more | **The Day** `[hd]` | he takes three twentieths more, and of fire a quarter more again; silver burns the hand that loads it |
 
 "wild beasts followed him and licked his hands" `[p289]`: from IV on creatures that are beasts do not begin a fight. *That fox came right up to you. They do that for him.*
 

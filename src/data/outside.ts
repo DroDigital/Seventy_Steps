@@ -71,7 +71,7 @@ export interface StageRow {
   mends: number; // wounds close by themselves up to this share of the whole, out of a fight (0: they do not)
   beasts: boolean; // creatures that are beasts do not begin a fight
   prices: number; // what traders ask, as a factor
-  dose: number; // what a dose of the Reagent does above half his health, as a factor
+  dose: number; // what a dose of the Reagent does that is taken above half his health, as a factor (2027-01-02: taken below it, it does all it ever did. With every dose halved for what it gives above the half, a person won 19 fights in 100 for 70)
   unlit: boolean; // he sees what is near without a lamp
   force: number; // the weight of his blows, as a factor
   hurt: number; // what he takes, as a factor
@@ -86,7 +86,7 @@ const CLAIM: StageRow = { ...NONE, knack: 12, rest: 0.9, sky: 2 };
 const SHADOW: StageRow = { ...CLAIM, sights: true, heard: 1.25, sky: 4 };
 const MARK: StageRow = { ...SHADOW, steady: true, lamp: 0.5, limbs: 1, sky: 7 };
 const NAME: StageRow = { ...MARK, mends: 0.5, beasts: true, prices: 1.2, dose: 0.5, limbs: 2, sky: 12 };
-const TRANSFIGURATION: StageRow = { ...NAME, unlit: true, force: 1.125, hurt: 1.1, fire: 1.25, silver: true, limbs: 6, sky: 0 };
+const TRANSFIGURATION: StageRow = { ...NAME, unlit: true, force: 1.125, hurt: 1.15, fire: 1.25, silver: true, limbs: 6, sky: 0 };
 
 /** One row a stage, from none to the last. */
 export const STAGE_ROWS: Readonly<Record<Stage, StageRow>> = { 0: NONE, 1: CLAIM, 2: SHADOW, 3: MARK, 4: NAME, 5: TRANSFIGURATION };
