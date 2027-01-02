@@ -128,9 +128,13 @@ function layEnd([bones, morphs]: CarriedEnd, pose: Pose, mats: Float32Array, out
   out[o + 2] = z;
 }
 
-/** A ball in the middle of capsule `into`: where what is put away in it is. */
+/** A ball in the middle of capsule `into`: where what is put away in it is. (`into` may be put away itself: the whole of the Whisperer's true body lies within one part of it until it unfolds.) */
 function away(out: Float32Array, i: number, into: number): void {
-  for (let k = 0; k < 6; k++) out[i * 7 + k] = (out[into * 7 + (k % 3)] + out[into * 7 + 3 + (k % 3)]) / 2;
+  for (let k = 0; k < 3; k++) {
+    const middle = (out[into * 7 + k] + out[into * 7 + 3 + k]) / 2;
+    out[i * 7 + k] = middle;
+    out[i * 7 + 3 + k] = middle;
+  }
 }
 
 const SHOWN = 0.5; // how much of a part that is mostly unseen must be there before it stops anybody
