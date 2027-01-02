@@ -75,7 +75,9 @@ describe('every part of every horror is solid to the investigator', () => {
       const was = { ...me(g).pos };
       stepGame(g, emptyInput());
       const moved = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
-      if (deep === 0) expect(moved, `${k}: stood clear`).toBeLessThan(0.03); // (a part that breathes may have come to him in that step)
+      const after = solidParts(g, boss)!;
+      if (deep === 0 && deepest(after.caps, after.n, was).deep === 0) expect(moved, `${k}: stood clear`).toBeLessThan(0.01);
+      if (deep === 0) expect(moved, `${k}: stood clear till a part came to him`).toBeLessThan(0.15); // (the Hound comes round to whom it is after at six radians a second, its head a hand's breadth a frame)
       expect(moved, `${k}`).toBeLessThanOrEqual(PUSHED);
     }
     for (let k = 0; k < 5; k++) { // straight away from it, and where he gets nowhere round what is in the way, by one side and then by the other

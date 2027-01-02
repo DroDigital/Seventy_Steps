@@ -141,6 +141,16 @@ export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: nu
   return { x: at.x, z: at.z, gap: Math.min(before, Math.max(gap, beside.gap)) };
 }
 
+/**
+ * Where one who holds up his guard turns to it: its middle, for that is where a blow of its body comes from; where he stands under it, as he turns to strike. (2027-01-02: he turned
+ * to the nearest part as he does to strike it, and as Father Dagon's hand swept out past him he looked after it, his back to Dagon, and the blow came in behind his guard.)
+ */
+export function guardTo(g: Game, e: Entity, from: { x: number; y: number; z: number }): { x: number; z: number } | null {
+  const at = g.ecs.c.transform.get(e)?.pos;
+  if (!at) return null;
+  return Math.hypot(at.x - from.x, at.z - from.z) < (g.ecs.c.body.get(e)?.radius ?? 0) / 2 ? strikeAt(g, e, from) : at;
+}
+
 /** He has turned to `part` of it, and keeps to that. */
 function turnsTo(b: Body, who: Entity, part: number): void {
   const of = turned.get(b);

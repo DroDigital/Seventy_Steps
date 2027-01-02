@@ -13,6 +13,7 @@ export const SOLID = {
   towers: 10, // (metres: such a body is higher than this)
   ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
   most: 0.22, // metres a frame: the most that all this together moves him, but in a charge. What comes faster goes over him: borne before the foot of a striding giant he was carried five metres in a quarter of a second (2027-01-02)
+  idles: 0.1, // ...and this, of one that does nothing: an arm of Ghatanothoa's that came down and went round as he waited took who stood before him six metres along with it in half a second
   ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
   faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
   herds: 0.07, // ...and metres a frame at which what touches him comes round at him otherwise: a giant's arms swept faster than he could be moved

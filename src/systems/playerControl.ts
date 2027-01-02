@@ -19,7 +19,7 @@ import { mayRun } from './stamina';
 import { nextLanternOil } from './lanternOil';
 import { nextSalt } from './salts';
 import { controlMount, dismissMount, toggleMount } from './mounts';
-import { strikeAt } from './stance';
+import { guardTo, strikeAt } from './stance';
 import { RUN } from './runSetting';
 import { shutInSpot } from '../world/shutInAt';
 
@@ -88,7 +88,8 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   m.vz = len > 1e-6 ? (wz / len) * speed : 0;
 
   const me = transform.get(p.id)!.pos;
-  const target = g.lock.target === null ? undefined : strikeAt(g, g.lock.target, transform.get(p.id)!.pos) ?? undefined; // (a colossus with a model: its nearest part, stance.ts)
+  const turnsTo = p.blockHeld && a.move === null ? guardTo : strikeAt; // (a colossus with a model: its nearest part, and its middle behind a guard: stance.ts)
+  const target = g.lock.target === null ? undefined : turnsTo(g, g.lock.target, me) ?? undefined;
   const looking = input.lookX !== 0 || input.lookY !== 0;
   if (looking && p.listening !== null) p.glance = true; // round 68: looking about while someone talks is the hand's: the camera lets go of the speaker, and the talk goes on
   if (mag > 0.1 || Object.values(input.pressed).some(Boolean)) [p.listening, p.kneeling] = [null, null]; // done listening, or up from the knee

@@ -15,10 +15,11 @@ import { stepGame } from '../src/systems/game';
 import { shapeOf } from '../src/systems/hurtParts';
 import { fightDistance, isSolid, standOff } from '../src/systems/solid';
 import { solidParts, THIN } from '../src/systems/solidPose';
-import { strikeAt } from '../src/systems/stance';
+import { guardTo, strikeAt } from '../src/systems/stance';
 import { asDrawn } from './asDrawn';
 import { bossGame, calm, engage } from './bossHelpers';
 import { place } from './helpers';
+import { blowOf, trial } from './hintLab';
 import { ahead, FIGHTS, freeze, hush, put, set, skinAt } from './solidMeasure';
 
 const at = (key: string): ReturnType<typeof set> => {
@@ -231,10 +232,10 @@ describe('it comes to whom it is after', () => {
   });
 
   it('what one player turns to on it is not turned by another who strikes at it, nor by a look at what there is to strike', () => {
-    const jumps = (others: boolean): number => {
+    const jumps = (others: boolean, wait: number): number => {
       const { g, boss } = at('yig');
       g.ecs.c.brain.delete(boss);
-      for (let f = 0; f < 40; f++) {
+      for (let f = 0; f < wait; f++) {
         hush(g, boss);
         stepGame(g, emptyInput());
       }
@@ -254,9 +255,10 @@ describe('it comes to whom it is after', () => {
       }
       return n;
     };
-    const alone = jumps(false);
-    expect(alone).toBeGreaterThan(5);
-    expect(jumps(true)).toBe(alone);
+    const WAITS = [40, 100, 160]; // frames: how it lies coiled is another thing each time, and so is how often an aim goes over from one part of it to another
+    const alone = WAITS.map((wait) => jumps(false, wait));
+    expect(Math.max(...alone)).toBeGreaterThan(5);
+    expect(WAITS.map((wait) => jumps(true, wait))).toEqual(alone);
   });
 
   it.each([['haunter_of_the_dark', 'haunter_stoop'], ['whisperer#eldritch', 'whisperer_stoop']])('%s comes down on who stands close before it in its stoop, and does not pass over him', (key, act) => {
@@ -316,6 +318,24 @@ describe('it comes to whom it is after', () => {
     put(g, boss, 0, skin + SOLID.leans + 0.6);
     const d = gone(me(g).pos, g.ecs.c.transform.get(boss)!.pos);
     expect(fightDistance(g, boss, g.player.id)).toBeCloseTo(d, 3);
+  });
+});
+
+describe('a guard held up against one of many parts', () => {
+  it("is held up to Father Dagon and not to the hand that sweeps out past him: the flood it drives breaks on it", () => {
+    const wake = blowOf('dagon_wake', 'father_dagon')!;
+    expect(trial(wake, 2.45, 'stand')!.hp).toBeGreaterThan(0);
+    expect(trial(wake, 2.45, 'guard')!.hp).toBe(0);
+  });
+
+  it('is turned to its middle, and beneath it to what he turns to strike', () => {
+    const { g, boss } = at('father_dagon');
+    const { pos } = g.ecs.c.transform.get(boss)!;
+    const { radius } = g.ecs.c.body.get(boss)!;
+    expect(guardTo(g, boss, { x: pos.x, y: pos.y, z: pos.z + radius })).toMatchObject({ x: pos.x, z: pos.z });
+    const beneath = { x: pos.x, y: pos.y, z: pos.z + radius / 4 };
+    const { x, z } = strikeAt(g, boss, beneath)!;
+    expect(guardTo(g, boss, beneath)).toMatchObject({ x, z });
   });
 });
 
