@@ -158,6 +158,9 @@ import { anew, title } from './ui/titleFlow';
 import { createArenaScene } from './world/arenaScene';
 import { adapted, darkShare, gloomAt } from './world/gloom';
 import { signPlace } from './systems/checkpoints';
+import { createAilFx } from './render/ailFx';
+import { stepAils } from './render/ailShown';
+import { createBladeFx } from './render/bladeCoat';
 import { seesOut } from './world/openings';
 import { hallAt, roofedAt } from './world/terrain';
 import { worldLayout } from './world/placements';
@@ -350,6 +353,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, body: bossFx, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
+  const ailFx = createAilFx(game, particles, blood, bossFx.points, (id) => creatures.models.head(id)); // 2026-12-29: what bleeding, poison, fire, frost and delirium do about a body...
+  const bladeFx = createBladeFx(game, particles); // ...and what comes off an oiled blade
   const struckView = createStruckView(); // 2026-12-28: the lens pushed by where he is struck (docs/IMPACT.md §4)
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)
@@ -543,6 +548,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const at = game.ecs.c.transform.get(game.player.id)!.pos;
         world?.update(free ? camera.position.x : at.x, free ? camera.position.z : at.z, journeys.budget);
         journeys.update(world?.pending ?? 0, world?.farther(at.x, at.z));
+        stepAils(game, time); // how far each affliction is seen to have whom (before anyone is drawn)
         views.update(alpha, time, enclosed, journeys.budget);
         finale?.update(time, game);
         notes.update(time, dialogue.reading, at);
@@ -586,6 +592,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         portals.update(time, camera.position, veil.bare);
         bossFx.update(alpha, time, camera);
         deaths.update(time, camera);
+        ailFx.update(views.figures(), camera.position, time);
+        bladeFx.update(views.figures(), time);
         shadows.update(alpha);
         pipeSmoke.update(camera, time, views.smokers);
         lanternSmoke.update(camera.position, time, views.lamps, enclosed);

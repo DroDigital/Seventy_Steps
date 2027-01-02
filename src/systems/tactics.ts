@@ -26,6 +26,7 @@ import { isAbsent, type ArenaCircle, type Brain, type Game, type Mover, type Tra
 import { seaPartnerBusy, seaStruck } from './seaBosses';
 import { chooseAttack, remember, type Situation } from './attackChoice';
 import { afarFits, chooseOwn, isAfar, keepsOff } from './foeChoice';
+import { mayReach, reaches, takesHold, withoutGrabs } from './grabTurns';
 import { hasLineOfSight } from '../world/colliders';
 import { isPilot, standingPilots } from './seats';
 
@@ -73,12 +74,16 @@ function tokensFor(g: Game, who: Entity): void {
   const c = g.ecs.c;
   const pp = c.transform.get(who)?.pos;
   const hunters: { br: Brain; key: number; servant: boolean }[] = [];
+  const all: Brain[] = [];
   for (const [id, br] of c.brain) {
     const held = br.held === true;
     const p = br.def.params;
-    if (!pp || br.state !== 'engage' || br.target !== who || c.fight.has(id) || !p.mobile || p.range[1] > AI.wait || isAbsent(g, id)) continue;
+    if (!pp || br.state !== 'engage' || br.target !== who || c.fight.has(id)) continue;
+    all.push(br);
+    if (!p.mobile || p.range[1] > AI.wait || isAbsent(g, id)) continue;
     hunters.push({ br, key: distXZ(c.transform.get(id)!.pos, pp) - (held ? 1.5 : 0), servant: c.minion.has(id) });
   }
+  for (const br of all) br.company = all.length;
   hunters.sort((a, b) => a.key - b.key);
   let servants = 0; // a boss's summons share one place between them (round 46)
   let given = 0;
@@ -177,9 +182,9 @@ function situation(g: Game, id: Entity, br: Brain, target: Entity): Situation {
  * while another's at the investigator is under way or a breath behind it, nor, for one that closes in, within its pack's long breath) and with a
  * clear line; `apart`: it waits out of reach, and strikes nothing else.
  */
-function ownBlow(g: Game, id: Entity, br: Brain, target: Entity, d: number, apart: boolean): string | null {
+function ownBlow(g: Game, id: Entity, br: Brain, def: BrainDef, target: Entity, d: number, apart: boolean): string | null {
   const shoot = (): boolean => (!isPilot(g, target) || inTurn(g, id, br)) && clearLine(g, id, target);
-  return chooseOwn(br.def, d, g.rng, br.def.params.mobile, { last: br.recent?.[0], only: apart, shoot });
+  return chooseOwn(def, d, g.rng, def.params.mobile, { last: br.recent?.[0], only: apart, spared: def !== br.def, shoot });
 }
 
 /**
@@ -203,13 +208,15 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   const waiting = !arena && isPilot(g, target) && !br.token && p.mobile && p.range[1] <= AI.wait;
   const servant = c.minion.has(id);
   const pressed = !servant && c.dread.get(id)?.tier === 'lesser' && (RANK.tempers as readonly string[]).includes(br.def.archetype);
-  const [lo, hi] = servant
+  const many = Math.min(br.company ?? 1, AI.company.length);
+  const pace = servant || arena || !isPilot(g, target) || (many === 1 && !pressed) ? 1 : AI.company[many - 1];
+  const [lo, hi] = (servant
     ? [Math.max(p.cooldown[0] * 1.4, BOSS.servantGap[0]), Math.max(p.cooldown[1] * 1.4, BOSS.servantGap[1])]
     : pressed
       ? RANK.cooldown
       : arena
         ? gapFor(p.cooldown, c.fight.get(id)?.id)
-        : p.cooldown; // (round 46; a lesser hunter's own wait is RANK)
+        : p.cooldown).map((w) => Math.round(w * pace)); // (round 46; a lesser hunter's own wait is RANK)
   const punish = pressed ? RANK.punish : AI.punish;
   const into = (pressed || !arena) && isPilot(g, target) && br.cooldown <= hi * (1 - punish) && opening(g, target);
   const seaWaiting = seaPartnerBusy(g, id, target);
@@ -218,14 +225,16 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   let [dart, held] = [false, false];
   const apart = waiting && d > p.range[1] + 1; // one waiting its turn strikes only what comes to it...
   const own = !!br.def.own && !arena;
+  const def = mayReach(g, br, target) ? br.def : withoutGrabs(br.def); // (2027-01-02: a grab comes seldom, whoever they are: grabTurns.ts)
   if (ready && (!apart || own)) { // ...or, with blows of its own, from afar where it waits (2026-12-02)
-    let attack = own ? ownBlow(g, id, br, target, d, apart) : chooseAttack(br.def, d, g.rng, p.mobile, arena && { ...situation(g, id, br, target), answering });
+    let attack = own ? ownBlow(g, id, br, def, target, d, apart) : chooseAttack(def, d, g.rng, p.mobile, arena && { ...situation(g, id, br, target), answering });
     const shooting = attack !== null && isRanged(g, id, attack) && !arena && isPilot(g, target);
     if (shooting && (br.cooldown > 0 || !loosed(g, br) || volleyBusy(g, id) || (own && packBusy(g, br)))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
     else if (own && !attack) held = bidesAfar(g, id, br, target, d);
     if (attack) {
       startMove(c.actor.get(id)!, attack);
-      if (arena || own) Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));
+      if (takesHold(attack)) reaches(g, id, target);
+      Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));
       if (arena) seaStruck(g, id);
       const f = c.fight.get(id);
       if (f) {
@@ -246,7 +255,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
     }
     // Ready, and its blows reach only nearer than it keeps: it darts in to strike (round 19: a skirmisher
     // whose blows all fell short of the ring it holds, the Innsmouth hybrid or Brown Jenkin, never struck).
-    dart = !waiting && !held && !fleeing && reachesNearer(br.def, d);
+    dart = !waiting && !held && !fleeing && reachesNearer(def, d);
   }
   if (!p.mobile) return;
   if (arena) {

@@ -10,6 +10,8 @@ import { SHOCK } from '../data/dreadPicture';
 import { FX } from '../data/tuning';
 import { isAbsent, type Game } from '../systems/components';
 import { bandIndex } from '../systems/sanity';
+import { AIL_PICTURE } from '../data/ailLook';
+import { ailsOn } from './ailShown';
 import { anomalyProximity, type FxState } from './fx';
 import { createPressure } from './pressure';
 import { DREAD_AIR } from './shock';
@@ -52,7 +54,7 @@ export function createFxController(g: Game): FxController {
       DREAD_AIR.cap = Math.min(1, Math.max(0, state.cap)); // the sound of the dread keeps to the FX intensity too (render/shock.ts)
       state.pulseScale = scale;
       state.sanity = g.mind.sanity;
-      state.anomalyProximity = nearestAnomaly(g, camera);
+      state.anomalyProximity = Math.max(nearestAnomaly(g, camera), AIL_PICTURE * (ailsOn(g.player.id)?.delirium ?? 0)); // (2026-12-29: out of their mind for a moment, the wrong stars are over them wherever they stand)
       state.pulse = Math.max(0, 1 - (seconds - pulseAt) / FX.pulseSeconds);
       state.time = seconds;
     },
