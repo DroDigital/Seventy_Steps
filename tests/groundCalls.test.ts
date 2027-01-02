@@ -26,9 +26,9 @@ const LAND_ONLY: Record<string, string> = {
   'src/render/ridgeView.ts': 'a file seen far off on a ridge',
   'src/render/skyStrikeFx.ts': 'lightning falls on the land',
   'src/render/snowPrints.ts': 'what the land is made of there, kept: whether one is on it is asked before',
-  'src/render/tentacles.ts': 'the sea',
   'src/render/waterMap.ts': 'the waters of the land',
   'src/render/weather.ts': 'rain and snow fall on the land, and on no roofed floor',
+  'src/render/worldLife.ts': 'what is seen now and then on the sea and in it',
   'src/world/haunts.ts': 'beasts of the open land',
   'src/world/puddles.ts': 'puddles lie in the land',
 };

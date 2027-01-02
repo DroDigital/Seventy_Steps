@@ -92,7 +92,7 @@ export function createClanCats(scene: THREE.Scene, g: Game): ClanCats {
       const { along, up, seen } = leapAt(f);
       if (seen <= 0.02) continue;
       const [x, z] = [cat.at.x + cat.dx * along, cat.at.z + cat.dz * along];
-      bodies.draw({ id, x, y: g.world.ground(x, z) + up, z, yaw: Math.atan2(cat.dx, cat.dz), f, size: cat.size / CLAN.body, seen }, frames / SIM.hz, (g.frame + alpha) / SIM.hz);
+      bodies.draw({ id, x, y: g.world.ground(x, z, cat.at.y) + up, z, yaw: Math.atan2(cat.dx, cat.dz), f, size: cat.size / CLAN.body, seen }, frames / SIM.hz, (g.frame + alpha) / SIM.hz);
     }
     bodies.finish();
   };
