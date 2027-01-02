@@ -168,7 +168,7 @@ export interface GameEvents {
   StoodBy: { who: string }; // somebody was stood by
   Stands: { step: Standing; first: boolean }; // a step of the road that is counted in those was taken on at a rest (standing.ts): for the `first` time, or again after it had been lost
   Claiming: { bearing: number }; // the thing in the night sky begins to come up, over this bearing (claim.ts)
-  ClaimBroken: Record<string, never>; // ...but he went in somewhere before it had: the crickets are there again, and it comes another time
+  ClaimBroken: { passed: boolean }; // ...but he went in somewhere before it had, or (`passed`) it went by unseen: the crickets are there again, and it comes another time
   Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it
   WroteOfIt: Record<string, never>; // ...and at the first rest since he has tried to wake, and written of it in his notebook (sungPage.ts; the words: data/claimPage.ts)
   Sung: { what: 'seal' | 'step'; n: number; lines: readonly string[]; seconds: number }; // it is sung once more: a seal's couplet, or a step's one line; its words, in English (claimSung.ts)

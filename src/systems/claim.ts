@@ -57,9 +57,11 @@ interface Watch {
   near: number; // seconds since it did, or -1
   sent: boolean; // somebody has sent for it (`claimNow`): it waits for no hour
   looks: number; // how many places have been looked at
+  passed: number; // how often it has gone by without being seen...
+  rests: number; // ...and the frame before which it does not set out again
 }
 const watches = new WeakMap<Game, Watch>();
-const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, risen: false, broken: false, due: false, near: -1, sent: false, looks: 0 }), watches.get(g)!);
+const watchOf = (g: Game): Watch => watches.get(g) ?? (watches.set(g, { calm: 0, risen: false, broken: false, due: false, near: -1, sent: false, looks: 0, passed: 0, rests: 0 }), watches.get(g)!);
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 /** From 0 to 1 and gently at both ends, and how that looks to whoever sees the night run by: it sets off, runs, and stands. */
@@ -93,13 +95,30 @@ function begin(g: Game): void {
   g.events.emit('Claiming', { bearing: CLAIM.bearing });
 }
 
-/** It is broken off: he has gone in somewhere, or is somebody else's. The crickets are there again, and it is waited for anew. */
-function breakOff(g: Game): void {
+/** It is broken off: he has gone in somewhere, or is somebody else's. The crickets are there again, and it is waited for anew. `passed`: it was not he who broke it off. */
+function breakOff(g: Game, passed = false): void {
   const ow = g.overworld;
   if (!ow?.claiming) return;
   ow.claiming = undefined;
   Object.assign(watchOf(g), { calm: 0, broken: true, due: false, near: -1 });
-  g.events.emit('ClaimBroken', {});
+  g.events.emit('ClaimBroken', { passed });
+}
+
+/** It goes by unseen: nowhere about him is there enough of the sky, and there is time. */
+function goesBy(g: Game): void {
+  const w = watchOf(g);
+  breakOff(g, true);
+  Object.assign(w, { passed: w.passed + 1, rests: g.frame + W.again * SIM.hz });
+}
+
+/** Whether there is time yet to wait for a place with the whole of the sky over it (world/claimPlace.ts `wide`). */
+const early = (g: Game, w: Watch): boolean => !w.sent && !sure(g) && minutesOf(g) < W.saddle;
+
+/** A look at one of the places the lens could stand at for him where he is now: at the one of the last look again, as long as that serves. */
+function serves(g: Game, w: Watch, wide: boolean): boolean {
+  if (claimOpens(g.world, g.ecs.c.transform.get(hostId(g))!.pos, w.looks, wide)) return true;
+  w.looks++;
+  return false;
 }
 
 /** The night is where it was this long ago: it stands, while all else goes on. */
@@ -113,15 +132,19 @@ function hushed(g: Game, now: Claiming): void {
   now.t += DT;
   if (now.runs > 0 && now.t <= now.lasts) NIGHT.hurried = ow.hurried = now.from + now.runs * eased(now.t / now.lasts);
   else holdNight(g);
-  const me = g.ecs.c.transform.get(hostId(g))!.pos;
-  if (now.stops < 0) {
-    if (now.t < now.lasts - STILLS || g.frame % W.each !== 0) return;
-    if (now.t > now.lasts + W.waits || claimOpens(g.world, me, watchOf(g).looks++)) now.stops = now.t; // (else he is between walls: the silence waits for him to come out)
-    return;
-  }
+  if (now.stops < 0) return ending(g, now);
   if (now.t < Math.max(now.lasts, now.stops + STILLS)) return;
   dismissMount(g);
-  Object.assign(now, { stage: 'scene', t: 0, place: claimPlace(g.world, me) });
+  Object.assign(now, { stage: 'scene', t: 0, place: claimPlace(g.world, g.ecs.c.transform.get(hostId(g))!.pos) });
+}
+
+/** The last of the silence: his feet stand as soon as he is where it can be seen; between walls it waits for him to come out, and early on for the whole of the sky, or it goes by. */
+function ending(g: Game, now: Claiming): void {
+  const [w, since] = [watchOf(g), now.t - now.lasts + STILLS];
+  if (since < 0 || g.frame % W.each !== 0) return;
+  const seeks = early(g, w);
+  if (seeks && since >= W.seeks && w.passed < W.passes) return goesBy(g);
+  if (now.t > now.lasts + W.waits || serves(g, w, seeks && since < W.seeks)) now.stops = now.t;
 }
 
 /** While it is seen the night stands still, he turns to it, and half a step back is all he does. */
@@ -166,16 +189,20 @@ const late = (g: Game, w: Watch): boolean => sure(g) && w.risen;
 /** Whether it may set out for him: the time has come, and it has been quiet about him long enough. */
 function isDue(g: Game, w: Watch): boolean {
   const ow = g.overworld!;
-  if (minutesOf(g) < W.first && !sure(g) && !w.sent) return false;
+  if ((minutesOf(g) < W.first || g.frame < w.rests) && !sure(g) && !w.sent) return false;
   if (!free(g, minutesOf(g) >= W.saddle) || fighting(g, g.ecs.c.transform.get(hostId(g))!.pos)) return (w.calm = 0) > 0;
   w.calm += W.looks * DT;
   return w.sent || late(g, w) || (w.calm >= W.calm && (ow.tally.kills > 0 || ow.slain.size > 0));
 }
 
 /** Whether there is a place for it where he is: one from which the lens sees past him into the sky; or any that stands apart, so late that it has to come, for then it comes over the roofs. */
-function opens(g: Game, w: Watch): boolean {
-  const { pos } = g.ecs.c.transform.get(hostId(g))!;
-  return (late(g, w) && standsApart(pos)) || claimOpens(g.world, pos, w.looks++);
+const opens = (g: Game, w: Watch): boolean => (late(g, w) && standsApart(g.ecs.c.transform.get(hostId(g))!.pos)) || serves(g, w, early(g, w));
+
+/** Whether the silence falls now: it has drawn in all the way, and early on he is where the whole of the sky is, or has been waited for. */
+function falls(g: Game, w: Watch): boolean {
+  const over = w.near - (late(g, w) ? W.risen : W.comes);
+  if (over < 0) return false;
+  return !early(g, w) || over >= W.seeks || (g.frame % W.each === 0 && serves(g, w, true));
 }
 
 /** Seconds since it set out for him, or -1: it is not there yet, and can be heard to come (render/claimQuiet.ts). */
@@ -192,7 +219,10 @@ export function claimSystem(g: Game): void {
   if (!w.due) w.near = -1; // (a fight, a door, a talk: it goes back, and waits anew)
   else if (w.near < 0) {
     if (g.frame % W.each === 0 && opens(g, w)) w.near = 0;
-  } else if ((w.near += DT) >= (late(g, w) ? W.risen : W.comes)) begin(g);
+  } else {
+    w.near += DT;
+    if (falls(g, w)) begin(g);
+  }
 }
 
 /** His hand while it comes: in the last of the silence the feet slow down and stand, the saddle goes no further, and nothing else he asks for is done; while it is seen, nothing but to look away. */
@@ -227,7 +257,8 @@ function claimSeen(g: Game, away: boolean): void {
 export function claimNow(g: Game, soon = false): boolean {
   const ow = g.overworld;
   if (!ow || ow.claiming || ow.told.has(SEEN) || !free(g, true)) return false;
-  if (soon) Object.assign(watchOf(g), { sent: true, due: true, near: 0 });
+  watchOf(g).sent = true;
+  if (soon) Object.assign(watchOf(g), { due: true, near: 0 });
   else begin(g);
   return true;
 }

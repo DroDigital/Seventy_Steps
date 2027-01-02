@@ -1,20 +1,20 @@
-/** For the tests of the thing in the night sky (docs/OUTSIDENESS.md 4): a night out of doors, with a free sky to the southeast. */
+/** For the tests of the thing in the night sky (docs/OUTSIDENESS.md 4): a night out of doors, with the whole of the sky to the southeast. */
 
 import { emptyInput } from '../src/core/input';
 import { SIM } from '../src/data/tuning';
 import type { Game } from '../src/systems/components';
 import { createWorldGame, stepGame } from '../src/systems/game';
-import { claimPlace, opens } from '../src/world/claimPlace';
+import { claimPlace } from '../src/world/claimPlace';
 import { worldLayout } from '../src/world/placements';
 import { goTo, run } from './worldHelpers';
 
-/** A place near the hub's sign with a free sky to the southeast, and the game standing there. */
+/** A place near the hub's sign with the whole of the sky to the southeast, down to the roofs, and the game standing there. */
 export function outside(): Game {
   const g = createWorldGame();
   const sign = worldLayout().signs.find((s) => s.region === 'hub')!;
   for (let r = 6; r < 120; r += 4) for (let k = 0; k < 8; k++) {
     const at = { x: sign.x + Math.sin(k * 0.785) * r, z: sign.z + Math.cos(k * 0.785) * r };
-    if (!opens(claimPlace(g.world, at))) continue;
+    if (!claimPlace(g.world, at).wide) continue;
     goTo(g, at.x, at.z, 0);
     run(g, 5);
     g.player.peace = null;

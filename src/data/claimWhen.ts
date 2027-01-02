@@ -16,6 +16,14 @@ export const CLAIM_WHEN = {
   looks: 30, // frames between two times it is asked whether all that is so...
   each: 3, // ...and between two looks for a place the lens can stand at, one of eight at a time
   waits: 14, // seconds more that the silence lasts for somebody who has walked in among houses while it fell, until he comes out from between them
+  /**
+   * It is seen once in a journey, and where the whole of the sky is over him it is twice the sight that it is between houses. So while there is time (up to the saddle's minute, and as long as it need
+   * not come yet) it wants such a place, to set out and to be seen: for as many seconds as this it looks for one before the silence falls, and before it ends. Where there is none it goes by
+   * unseen: the crickets go on, and he knows that they can stop. After so many seconds it sets out anew, and then it takes what there is.
+   */
+  seeks: 8,
+  passes: 1,
+  again: 60,
   hour: 0.72, // of the night: the point has come up, and the false dawn has not (systems/clock.ts)
   runs: 0.2, // the least share of a night that runs by in the silence: the stars are to be seen to go
   hush: [7.5, 12] as const, // seconds the silence lasts, for the least and for the whole of a night

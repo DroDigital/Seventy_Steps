@@ -85,6 +85,7 @@ import { loudCurve, voicedCurve } from '../../core/pace';
 import { createHisVoice } from './hisVoice';
 import { createSpeech } from './speech';
 import { HEART } from '../feel';
+import { createCaseVoice } from '../caseVoice';
 import { CLAIM_QUIET } from '../claimQuiet';
 import { DREAD_AIR } from '../shock';
 import { playSound } from './synth';
@@ -274,6 +275,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
 
   const speech = createSpeech(e, undefined, (speaker, text, buf, rate) => g.events.emit('Speaking', { speaker, text, rate, seconds: buf.duration / rate, curve: voicedCurve(buf.getChannelData(0), buf.sampleRate), loud: loudCurve(buf.getChannelData(0), buf.sampleRate) })); // the voices of the people and of the horrors that speak; a caption is told when and how a line sounds
   g.events.on('Said', ({ speaker, text }) => speech.say(speaker, text));
+  const cased = createCaseVoice(g, listener, right); // the voice out of the Major's case is heard from where the case is
   const his = createHisVoice(g, e, speech); // 2027-01-02: and what is heard of the voice that is nowhere
   g.events.on('Speaking', ({ speaker, seconds }) => void (speaker.startsWith('boss:') && music.duck(seconds))); // a horror's line: its theme goes low under it (round 44)
   g.events.on('Silenced', () => speech.stop());
@@ -368,6 +370,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
       if (at) leafBed.set(at.x, at.z, worldUniforms.uTime.value, worldUniforms.uWind.value, rainOf(g.overworld?.weather), !!roofed || !g.overworld, CLAIM_QUIET.wind);
       crickets.update();
       his.update(seconds);
+      if (e.ctx) cased.update(e.ctx.currentTime);
       e.setStill(CLAIM_QUIET.far);
       ambience.update(seconds);
       music.update({ ...scene, scene: cinematic });

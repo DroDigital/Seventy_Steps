@@ -7,7 +7,7 @@
  */
 
 import { story, t } from '../core/i18n';
-import { CRICKETS_STOP, WENT_ON } from '../data/cutscenesClaim';
+import { CRICKETS_AGAIN, CRICKETS_GO_ON, CRICKETS_STOP, WENT_ON } from '../data/cutscenesClaim';
 import { HEARD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { laidWords } from '../systems/laying';
@@ -81,7 +81,13 @@ export function createWhispers(g: Game, column: CentreColumn, others: Others = {
   g.events.on('Laid', (e) => see(told(laidWords(e.thing, e.spot))));
   g.events.on('Visited', (e) => see(told(e.seen)));
   g.events.on('CareSeen', (e) => see(told(e.words))); // (while somebody is in his care: systems/careWords.ts)
-  g.events.on('Claiming', () => see(story(CRICKETS_STOP))); // the one word before the thing in the night sky, and, for whoever looked away from it, the one after (docs/OUTSIDENESS.md 4.3)
+  // the one word before the thing in the night sky, and, for whoever looked away from it, the one after (docs/OUTSIDENESS.md 4.3); and where it went by without being seen, what he tells himself
+  let stopped = false;
+  g.events.on('Claiming', () => {
+    see(story(stopped ? CRICKETS_AGAIN : CRICKETS_STOP));
+    stopped = true;
+  });
+  g.events.on('ClaimBroken', (e) => see(e.passed ? story(CRICKETS_GO_ON) : ''));
   g.events.on('Claimed', (e) => see(e.away ? story(WENT_ON) : ''));
   g.events.on('SaidAloud', (e) => see(t('hud.quoted', { text: story(e.words) }), told(e.then))); // (he has no voice: his words are read, and then what comes of them)
 

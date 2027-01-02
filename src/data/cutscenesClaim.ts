@@ -33,6 +33,9 @@ export const CLAIM_SCENE: Scene = {
 
 /** What is read at the foot of the screen before it, as they stop; and after it, by whoever looked away. */
 export const CRICKETS_STOP = 'The crickets have stopped.';
+/** Where it has gone by without being seen (systems/claim.ts `goesBy`): one begins again, and he tells himself so; and the next time they stop. */
+export const CRICKETS_GO_ON = 'One of them has begun again. It was nothing.';
+export const CRICKETS_AGAIN = 'They have stopped again.';
 export const WENT_ON = 'I looked away. It went on without me, and I can hear how.';
 
 /** What he hears in a later night at each of the first four steps of the Tall Man's path: the same line, by fewer of them every time, and from nearer by (docs/OUTSIDENESS.md 4.6). */

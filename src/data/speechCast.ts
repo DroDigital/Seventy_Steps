@@ -17,10 +17,11 @@ export interface Voice {
   echo?: number; // how much of a hall is behind it, 0..1 (default none)
   gain?: number; // a level of its own (default 1)
   door?: true; // heard through a door (2026-12-28: render/audio/throughDoor.ts): everyone of data/shutIns.ts, and nobody else
+  cased?: true; // heard out of a closed leather case, from where that is (2027-01-02: render/audio/throughLeather.ts): the Major's head
   room?: boolean; // set in a room: warmed, held level and given a stone chamber's reverb (render/audio/voiceRoom.ts; default none)
 }
 
-type Own = Pick<Voice, 'rate' | 'echo' | 'gain' | 'room' | 'door'>;
+type Own = Pick<Voice, 'rate' | 'echo' | 'gain' | 'room' | 'door' | 'cased'>;
 /** A voice (id, name) and the way it is played for one speaker. */
 const v = (voice: readonly [string, string], more: Own = {}): Voice => ({ voice: voice[0], name: voice[1], ...more });
 
@@ -66,7 +67,7 @@ export const CAST: Readonly<Record<string, Voice>> = {
   'npc:carter': v(DANIEL),
   'npc:nasht': v(PRIESTS, { echo: 0.2 }),
   // those who wait at the places (2026-12-28, the author's word: "create custom voices for the new questgiver voices"): each designed for its speaker from the tale's words, and for nobody else (tools/voices/people.json)
-  'npc:clapham_lee': v(['Ks1MuyywRdC1fG6UF9dL', 'Major Clapham-Lee (the burned laboratory)']), // an English army surgeon of fifty-five, light, dry and courteous (the case: to come)
+  'npc:clapham_lee': v(['Ks1MuyywRdC1fG6UF9dL', 'Major Clapham-Lee (the burned laboratory)'], { cased: true }), // an English army surgeon of fifty-five, light, dry and courteous
   'npc:alice': v(['llLDq5bK0R4QskhB68Ml', 'Alice Keezar (the Commencement Theatre)']), // a professor's former wife of fifty-five, small, exact and tart
   'npc:eliza': v(['QmljYgv5ZsndVlNaO393', 'Eliza Tillinghast (Pawtuxet)']), // a gentlewoman of twenty-seven out of 1772, low, level and finished
   'npc:ward': v(['7Pgv79cSMorp14Qkxmr6', 'Charles Dexter Ward (the North Burial Ground)']), // a shy young man of twenty-six from an old Providence house, light and short of air

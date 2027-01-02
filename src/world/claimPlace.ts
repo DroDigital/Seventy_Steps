@@ -2,7 +2,8 @@
  * Where the lens can stand for the scene of the thing in the night sky (docs/OUTSIDENESS.md 4.2; data/claimLens.ts): behind the investigator, over one shoulder or the other, with
  * nothing between it and him, and nothing before the part of the sky that it is about: no wall, no roof, no hill, and no tree's crown, which has no solid of its own and is reckoned as
  * broad and as high as it is drawn. Streets are narrow: it is tried from as far off as it likes to stand, and then from nearer. And it comes nowhere near what is a sight of its own: a horror's
- * court, a gate to another land, a place with a light over it (`standsApart`). Pure: no Three.js.
+ * court, a gate to another land, a place with a light over it (`standsApart`). The best of places (`wide`) has the whole of it in sight, down to where its lower limbs come down behind low roofs
+ * or a wood's edge, and nothing close before the lens: between tall houses one sees half of it, and it is half as large (photographed 2027-01-02). Pure: no Three.js.
  */
 
 import type { V3, XZ } from '../core/geom';
@@ -24,6 +25,8 @@ export interface ClaimPlace {
   readonly side: 1 | -1;
   readonly back: number;
   readonly free: number;
+  /** The whole of it is in sight, down to the land's edge, and nothing stands close before the lens. */
+  readonly wide: boolean;
 }
 
 const DEG = Math.PI / 180;
@@ -34,6 +37,11 @@ const HEAD = 1.55;
 /** What is looked at, in degrees beside the point and up from the ground: the point itself and what would stand just under it; then the sky about it. */
 const POINT: readonly (readonly [number, number])[] = [[0, 32], [0, 25], [-5, 29], [5, 29]];
 const ABOUT: readonly (readonly [number, number])[] = [[-14, 30], [14, 30], [-9, 41], [9, 41], [0, 52], [-26, 40], [26, 40], [-20, 22], [20, 22]];
+/** What is open besides, where the whole of it is to be seen: the sky low over the land, under the point and to both sides of it. */
+const LOW: readonly (readonly [number, number])[] = [[0, 16], [-6, 16], [6, 16], [-12, 16], [12, 16], [-20, 22], [20, 22]];
+/** And where nothing may stand before the lens, by degrees aside from the middle of its picture and up: a lamp post an arm's length off is a beam across the sky. Metres, and how much broader all is taken for it. */
+const CLOSE: readonly (readonly [number, number])[] = [-45, -36, -27, -18, -9, 0, 9, 18, 27, 36, 45].flatMap((aside) => [[aside, 5], [aside, 32]] as const);
+const CLEAR = { far: 4.2, pad: 0.25 } as const;
 /** How much of the sky about it has to be open; and how far the ground under the lens may lie above or below his. */
 const OPEN = 0.66;
 const STEP = { over: 0.55, under: 1.1 } as const;
@@ -105,22 +113,32 @@ function tryPlace(w: CollisionWorld, him: XZ, [back, side]: readonly [number, 1 
   const sees = ([aside, up]: readonly [number, number]): boolean => raycast(w, eye, along(eye, aside, up, FAR)) >= 1 && raycast(crowns(), eye, along(eye, aside, up, CROWNS)) >= 1;
   if (!sees(POINT[0]!)) return null;
   const [point, about] = [POINT.filter(sees).length / POINT.length, ABOUT.filter(sees).length / ABOUT.length];
-  return { side, back, free: point < 1 ? 0.5 * about * point : about };
-}
-
-/** Whether he stands apart, and there is most of that sky from one of the places for him at `him`, the `n`th of them: a look at a time, for it is asked while he walks, and all at once would be felt. */
-export function claimOpens(w: CollisionWorld, him: XZ, n: number): boolean {
-  return standsApart(him) && (tryPlace(w, him, TRIED[n % TRIED.length]!, crownsOf(w, him))?.free ?? 0) >= OPEN;
+  const free = point < 1 ? 0.5 * about * point : about;
+  const clear = ([aside, up]: readonly [number, number]): boolean => {
+    const to = along(eye, aside + CLAIM_LENS.turn * side, up, CLEAR.far);
+    return raycast(w, eye, to, undefined, CLEAR.pad) >= 1 && raycast(crowns(), eye, to) >= 1;
+  };
+  return { side, back, free, wide: free >= OPEN && LOW.every(sees) && CLOSE.every(clear) };
 }
 
 /**
- * The place to play it from for him at `him`: the one that has most of that sky; where none has enough, one over roofs and behind boughs, as long as the point itself is seen from it; and
+ * Whether he stands apart, and there is most of that sky from one of the places for him at `him`, the `n`th of them: a look at a time, for it is asked while he walks, and all at once would be
+ * felt. `wide`: nothing but the best will do.
+ */
+export function claimOpens(w: CollisionWorld, him: XZ, n: number, wide = false): boolean {
+  const at = standsApart(him) ? tryPlace(w, him, TRIED[n % TRIED.length]!, crownsOf(w, him)) : null;
+  return at !== null && opens(at) && (!wide || at.wide);
+}
+
+/**
+ * The place to play it from for him at `him`: one with the whole of it in sight; else the one that has most of that sky; where none has enough, one over roofs and behind boughs, as long as the point itself is seen from it; and
  * where not even that is, straight behind him. `free` says which it is.
  */
 export function claimPlace(w: CollisionWorld, him: XZ): ClaimPlace {
   const crowns = crownsOf(w, him);
   const found = TRIED.map((at) => tryPlace(w, him, at, crowns)).filter((p) => p !== null);
-  return found.sort((a, b) => Math.min(b.free, OPEN) - Math.min(a.free, OPEN) || b.back - a.back || b.free - a.free || b.side - a.side)[0] ?? { side: 1, back: 2.6, free: 0 };
+  return found.sort((a, b) => Number(b.wide) - Number(a.wide) || Math.min(b.free, OPEN) - Math.min(a.free, OPEN) || b.back - a.back || b.free - a.free || b.side - a.side)[0]
+    ?? { side: 1, back: 2.6, free: 0, wide: false };
 }
 
 /** Whether a place has enough of the sky to be chosen of itself. */

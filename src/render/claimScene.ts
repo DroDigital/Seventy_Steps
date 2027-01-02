@@ -34,7 +34,7 @@ const LEFT = CLAIM.seconds - CLAIM_AWAY.takes;
 /** ...and, with motion reduced, how long the dark takes to fall before he sees the ground (the scene's own clears it). */
 const DARKENS = 0.24;
 /** Where the lens goes if nobody has looked for a place for it: as where nothing opens (world/claimPlace.ts). */
-const NEAR: ClaimStand['place'] = { side: 1, back: 2.6, free: 0 };
+const NEAR: ClaimStand['place'] = { side: 1, back: 2.6, free: 0, wide: false };
 /** From when the lens does not ask for the follow camera any more, so that this may be turned to where he will look afterwards. */
 const LEANT = 7;
 
@@ -173,7 +173,10 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
     for (const { piece } of ENDS) o.voice.ready(piece);
     o.warm();
   });
-  g.events.on('ClaimBroken', () => o.voice.forget());
+  g.events.on('ClaimBroken', ({ passed }) => {
+    o.voice.forget();
+    if (passed) o.voice.sing('cricket'); // (it has gone by, and one of them begins again)
+  });
 
   return {
     get plays() {

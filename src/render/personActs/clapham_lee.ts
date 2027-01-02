@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { wrapAngle } from '../../core/geom';
 import { hash2 } from '../../core/rng';
 import { SHUT_INS } from '../../data/shutIns';
+import { caseLevel, CASE_VOICE } from '../caseVoice';
 import type { Figure } from '../figures';
 import { partWay } from './blend';
 import { BlackCase, CASE, coatForm, CRATE, crateForm, hung, PAPER, paperForm, pencilForm, SAID } from './blackCase';
@@ -121,6 +122,7 @@ export function claphamLee(f: Figure): PersonAct {
   let creaks = 0; // seconds since the leather was last heard
   let caught = false;
   let stroke = 0; // seconds of writing
+  const loud = new Follower(3.4, 0.6); // how loud the case is, as it is seen
 
   const sounds = (what: Struck['what'], at: THREE.Vector3, force: number): void => {
     struck.push({ what, at: f.root.localToWorld(at.clone()), force });
@@ -145,6 +147,7 @@ export function claphamLee(f: Figure): PersonAct {
     }
     if (met && seen < dt * 2) wrong = hash2(SEED, rounds.n, 60) < 0.5 ? 1 : -1;
     creaks += dt;
+    const voice = loud.step(caseLevel(m.time), dt);
     const seat = THREE.MathUtils.smoothstep(sat, 0.15, 1);
 
     life.step(dt, sleeps ? 0.95 : 1.35 + 0.2 * talk);
@@ -221,7 +224,7 @@ export function claphamLee(f: Figure): PersonAct {
       // Where the handle is: at the end of his arm; before him; at his chest; or held out toward whoever speaks, as one holds up a lamp.
       const aside = clamp(wrapAngle(bearing - chest), -0.6, 0.6);
       const line = m.spoken ? m.since : 99;
-      const nods = 0.035 * hold(line, 0.1, 0.9, 0.25, 0.5) + 0.018 * hold(line, 1.3, 2.1, 0.3, 0.45); // (it is the only thing of him that speaks)
+      const nods = 0.024 * hold(line, 0.1, 0.9, 0.25, 0.5) + 0.03 * voice; // (it is the only thing of him that speaks)
       const p = V(-0.435, 0.815, 0.1);
       p.lerp(V(0.03, 0.97, 0.37), fore.change);
       p.lerp(V(0.02, 1.245, 0.37), fore.low);
@@ -400,6 +403,8 @@ export function claphamLee(f: Figure): PersonAct {
     open(f, 'L', curlL);
 
     held.object.visible = withCase;
+    CASE_VOICE.carried = n === CARRIED;
+    f.root.localToWorld(CASE_VOICE.at.copy(withCase ? held.point(V(0, -0.2, 0)) : f.torso.position));
     paper.visible = n === LETTER && sat > 0.95;
     pencil.visible = paper.visible;
     coat.visible = sleeps;

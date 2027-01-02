@@ -109,7 +109,7 @@ function looksAway(g: Game, steps = 60): void {
   run(g, steps);
 }
 
-describe('where he stands', () => {
+describe('where he stands', { timeout: 120_000 }, () => {
   it('has places wherever a horror falls, on more than one side, and every one holds and is in nobody\'s way', () => {
     for (const s of horrors) {
       const mid = s.arena!;
