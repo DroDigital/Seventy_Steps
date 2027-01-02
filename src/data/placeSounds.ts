@@ -92,8 +92,7 @@ export const PLACE_VOICES: Readonly<Record<string, readonly PlaceVoice[]>> = {
   ],
   piping_dark: [{ id: 'piping-flute', recipe: 'flute', every: [80, 160], gain: 0.85, far: [120, 220], hours: { gloaming: 1, deep: 1, waning: 1 } }],
   spheres: [{ id: 'spheres-chime', recipe: 'dryChime', every: [90, 170], gain: 0.8, far: [100, 200], hours: { gloaming: 1, deep: 1, waning: 1 } }],
-  court_centre: [ // "the muffled, maddening beating of vile drums and the thin monotonous whine of accursed flutes"
+  court_centre: [ // "the muffled, maddening beating of vile drums and the thin monotonous whine of accursed flutes": the flutes have a tune of their own (data/courtPiping.ts); and the drums leave off with them when he sleeps (audio/atm/voices.ts)
     { id: 'court-drum', recipe: 'drum', every: [100, 190], gain: 0.9, far: [140, 240], hours: { gloaming: 1, deep: 1, waning: 1 } },
-    { id: 'court-flute', recipe: 'flute', every: [90, 170], gain: 0.85, far: [130, 230], hours: { gloaming: 1, deep: 1, waning: 1 } },
   ],
 };

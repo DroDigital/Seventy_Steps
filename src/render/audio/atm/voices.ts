@@ -6,6 +6,7 @@
  */
 
 import { getRegion } from '../../../data/regions';
+import { courtSleeps } from '../../../systems/claimSung';
 import { phaseOf } from '../../../systems/clock';
 import { engagedFights } from '../../../systems/bossFight';
 import { roofedAt } from '../../../world/terrain';
@@ -42,7 +43,7 @@ export function createNightVoices(ctx: AtmAudioContext): AtmAudioPart {
       PLACED.on = outdoors;
       if ((ow.region ?? '') !== realm) [realm, sea] = [ow.region ?? '', getRegion(ow.region ?? '')?.biome.sea ?? false];
       if (!paused && outdoors) exposure.update(seconds, at, ctx.right, { sea, wind: !g.player.mount.active || g.player.mount.speed < 4 });
-      const scene: Scene = { region: soundscapeAt(ow.region, at), phase: phaseOf(seconds), outdoors, held: paused || g.cutscene || fighting || CLAIM_QUIET.calls < 1, weather: ow.weather.amount > 0.3 ? ow.weather.kind : 'clear', hushed: ctx.e.hushed };
+      const scene: Scene = { region: courtSleeps(g) ? null : soundscapeAt(ow.region, at), phase: phaseOf(seconds), outdoors, held: paused || g.cutscene || fighting || CLAIM_QUIET.calls < 1, weather: ow.weather.amount > 0.3 ? ow.weather.kind : 'clear', hushed: ctx.e.hushed };
       voices.update(seconds, scene);
     },
   };

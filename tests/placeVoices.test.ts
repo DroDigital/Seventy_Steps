@@ -94,7 +94,8 @@ describe('the places\' voices as data (data/placeSounds.ts)', () => {
     expect(has('mountains', 'iceBoom') && has('mountains', 'windpipe')).toBe(true);
     expect(has('dreamlands', 'drum') && has('dreamlands', 'templeBell')).toBe(true);
     expect(has('pnakotus', 'dryChime') && has('kn_yan', 'drip') && has('rlyeh', 'deepSwell')).toBe(true);
-    expect(has('court_centre', 'drum') && has('court_centre', 'flute') && has('piping_dark', 'flute')).toBe(true); // (round 124: the drums and the flutes at the centre)
+    expect(has('court_centre', 'drum') && has('piping_dark', 'flute')).toBe(true); // (round 124: the drums and the flutes at the centre)
+    expect(has('court_centre', 'flute'), 'the flutes there have a tune, and no other note is heard beside it: data/courtPiping.ts, 2027-01-02').toBe(false);
     expect(has('beyond', 'viol') && has('yuggoth', 'buzz') && has('black_wood', 'drum')).toBe(true);
   });
 

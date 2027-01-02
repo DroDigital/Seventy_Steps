@@ -1,14 +1,15 @@
 /**
  * The words of what is sung in the sky in a later night (docs/OUTSIDENESS.md 4.6; when it is sung: systems/claimSung.ts), at the foot of the picture. It begins as the night itself began,
  * with the crickets; then each word of a couplet comes as it is sung, and the two lines stand together until the last of them is out. What is sung at a step of the Tall Man's path one
- * knows, or does not understand: there it is written what he hears. Somebody's noise drives the words away with the voices, and what had not been sung yet never comes.
+ * knows, or does not understand: there it is written what he hears. Somebody's noise drives the words away with the voices, and what had not been sung yet never comes. At the Court nobody
+ * sings the last two lines: one of the flutes has begun again, and he has the words to it.
  * The tale's own words in English; in another language as they would be sung in it (data/lang/story/outside/sung.ts). `sungWords` is pure.
  */
 
 import { localeId, story } from '../core/i18n';
 import { NOTES_OF, SUNG_AFTER, type ClaimAgain } from '../data/claimNights';
 import { RHYME } from '../data/claimSong';
-import { CRICKETS_STOP, SUNG_NEARER } from '../data/cutscenesClaim';
+import { CRICKETS_STOP, FLUTE_AGAIN, SUNG_NEARER } from '../data/cutscenesClaim';
 import type { Singing } from '../systems/claimSung';
 import { CAPTION_BAND } from './captions';
 import type { CentreColumn } from './centreColumn';
@@ -18,7 +19,9 @@ const NOTES = 7; // to a line
 const TIMES = {
   comes: 0.45, // seconds in which a word comes
   early: 0.12, // and how long before its note
-  crickets: [0.05, SUNG_AFTER + 0.4], // when it is written that they have stopped
+  crickets: [0.05, SUNG_AFTER + 0.4], // when it is written that they have stopped...
+  flute: 0.95, // ...and at the Court, that a flute has not: after its first note
+  before: 0.1, // and how long before the first word that is gone there
   stays: 1.7, // seconds the words stand after the last note
   fades: 0.9, // in which they go then...
   turns: 0.4, // ...in which the crickets' line makes room for them...
@@ -68,9 +71,11 @@ export function sungWords(what: ClaimAgain, n: number): readonly SungRow[] {
   const notes = NOTES_OF[what];
   const last = notes.at(-1)!;
   const until = last.at + last.held + TIMES.stays;
-  const crickets: SungRow = { words: [{ text: story(CRICKETS_STOP), at: TIMES.crickets[0] }], until: TIMES.crickets[1], goes: TIMES.turns, line: 0 };
-  if (what === 'step') return [crickets, { words: [{ text: story(SUNG_NEARER[n - 1]!), at: notes[0]!.at }], until, goes: TIMES.fades, line: 0 }];
-  return [crickets, ...RHYME[n - 1]!.map((line, row): SungRow => ({
+  const first: SungRow = what === 'court'
+    ? { words: [{ text: story(FLUTE_AGAIN), at: TIMES.flute }], until: notes[0]!.at - TIMES.before, goes: TIMES.turns, line: 0 }
+    : { words: [{ text: story(CRICKETS_STOP), at: TIMES.crickets[0] }], until: TIMES.crickets[1], goes: TIMES.turns, line: 0 };
+  if (what === 'step') return [first, { words: [{ text: story(SUNG_NEARER[n - 1]!), at: notes[0]!.at }], until, goes: TIMES.fades, line: 0 }];
+  return [first, ...RHYME[n - 1]!.map((line, row): SungRow => ({
     until,
     goes: TIMES.fades,
     line: row as 0 | 1,

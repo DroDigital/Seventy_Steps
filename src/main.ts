@@ -186,6 +186,7 @@ import { createClaimQuiet } from './render/claimQuiet';
 import { createClaimRing } from './render/claimRing';
 import { createClaimScene } from './render/claimScene';
 import { createClaimSongs } from './render/claimSongs';
+import { createCourtPiping } from './render/courtPiping';
 import { createCareViews } from './render/careViews';
 import { createCoopHud } from './ui/coopHud';
 
@@ -381,7 +382,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const claimQuiet = createClaimQuiet(game); // 2027-01-02, the thing in the night sky (docs/OUTSIDENESS.md 4): the crickets stop...
   const claimNight = createClaimNight(game, sky.claim); // ...what stays of it in every later night...
   const claimScene = createClaimScene(game, { cinema, ui: cinemaUi, sky: sky.claim, night: claimNight, voice: audio.claim, lights, warm: () => void sky.claim.warm(pipeline, camera), calm: () => settings.reducedMotion > 0.5 }); // ...the scene itself...
-  const claimSongs = createClaimSongs(game, { night: claimNight, voice: audio.claim }); // ...and is sung in some of them...
+  const courtPiping = __DEMO__ ? null : createCourtPiping(game, audio.claim); // ...and comes from somewhere: there it is only piped...
+  const claimSongs = createClaimSongs(game, { night: claimNight, voice: audio.claim, piped: courtPiping?.from }); // ...and is sung in some of them...
   const claimRing = createClaimRing(scene, game); // ...and the ring that is left where he stood
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
@@ -538,6 +540,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         cinemaUi.rest?.(behind);
         claimScene.hear();
         claimSongs.hear();
+        courtPiping?.hear();
         if (picture.holds(behind && !!heldFx, JSON.stringify([settings, state, making, innerWidth, innerHeight, devicePixelRatio, document.visibilityState]), wall) && heldFx) {
           if (making) { // the land and its relief go on being made, and are drawn when they are done
             const p = game.ecs.c.transform.get(game.player.id)!.pos;

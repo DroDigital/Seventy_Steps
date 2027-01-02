@@ -237,7 +237,7 @@ describe('what is sung outside the scene', () => {
   it('is heard once by its name, past the world that is under; a flute goes round until it is let go', () => {
     const { ctx, deep, voice, played } = sky();
     voice.sing('couplet3', { gain: 0.5, pan: -2 });
-    const still = voice.sing('fluteOne', { lowpass: 2000 });
+    const still = voice.sing('fluteThree', { lowpass: 2000 });
     const [couplet, flute] = played();
     expect([couplet!.buffer!.file, couplet!.loop]).toEqual(['claim/couplet3', false]);
     expect(couplet!.out!.gain.value).toBeCloseTo(CLAIM_PIECES.couplet3.gain / 2);

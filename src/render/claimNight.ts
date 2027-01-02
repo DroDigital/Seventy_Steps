@@ -54,15 +54,13 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
     last = time;
     claim.keeps(STARS_KEEP.share + (STARS_KEEP.sings - STARS_KEEP.share) * led, 2 * (measureAt(time) + (sung - measureAt(time)) * led) - 1);
   };
-  let [land, share, asked]: [string, number, number] = ['', 0, -Infinity]; // the land he is in (at sea the last one), how much of it is there over that, and when that was last asked
-  /** How much of it is in the sky over this land, 0 to 1: a sky of other stars has nothing of it. */
-  const over = (time: number): number => {
-    land = g.overworld?.region ?? land;
-    const to = NIGHT_LANDS.includes(land) ? 1 : 0;
-    const dt = time - asked;
+  let [land, share, asked]: [string, number, number] = ['', 0, -Infinity]; // the land he is in (at sea the last one), how much of it is in the sky over that, and when that was last asked
+  /** Whether it belongs to the sky over this land: where there are other stars, or none, there is nothing of it. */
+  const overhead = (): boolean => NIGHT_LANDS.includes((land = g.overworld?.region ?? land));
+  const goesOver = (time: number): void => {
+    const [to, dt] = [overhead() ? 1 : 0, time - asked];
     asked = time;
     share = dt < 0 || dt > ANEW ? to : share + Math.max(-dt / COMES_BY, Math.min(dt / COMES_BY, to - share));
-    return share;
   };
   const there = (enclosed: boolean): boolean => !!g.overworld && !enclosed && claimed(g) && share > 0;
   /** It as it is now, out of what stands there tonight; null where nothing of it is to be seen. */
@@ -78,17 +76,19 @@ export function createClaimNight(g: Game, claim: ClaimSky): ClaimNight {
     update(time, enclosed, playing, still) {
       if (playing) return;
       keeps(time);
+      goesOver(time);
       const phase = phaseOf(time);
       if (night >= 0) night = phase < night - 0.5 ? -1 : phase; // (the night has turned)
       if (left && (time < left.at || time - left.at > GOES_IN)) left = null;
       const near = time >= from && time - from < CLAIM_AGAIN[what].seconds;
       const rest = there(enclosed) ? claimRestAt(phase, near || left ? Math.min(stage, 4) : outsideStage(g), night >= 0, still ? time * CLAIM.still : time) : null;
-      claim.update(there(enclosed) ? now(time, rest, still) : null);
+      const it = there(enclosed) ? now(time, rest, still) : null;
+      claim.update(it && share < 1 ? { ...it, shown: it.shown * share } : it);
     },
     comes(time, why) {
-      if (!there(false)) return false;
-      [from, what, stage, left] = [time, why, outsideStage(g), null];
-      return true;
+      if (!g.overworld || !claimed(g)) return false;
+      [from, what, stage, left] = [time, why, outsideStage(g), null]; // (the stars have its measure wherever he is)
+      return overhead();
     },
     goes(time) {
       const rest = time - from < CLAIM_AGAIN[what].seconds ? claimRestAt(phaseOf(time), Math.min(stage, 4), night >= 0, time) : null;
