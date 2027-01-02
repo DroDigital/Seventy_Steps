@@ -16,6 +16,7 @@ import { FLORA_VARIANTS, floraModel, type FloraModel } from './floraData';
 import { paletteOf, slotColour, SNOW, type Palette } from './floraColours';
 import { mixRgb } from './palette';
 import type { Piece } from './propShapes';
+import { bareEnds } from './foliageCells';
 import { cellUv, FOLIAGE_CELLS } from './textureFoliage';
 import { bearingOf } from './windField';
 import { windAttribute } from './windKit';
@@ -163,6 +164,16 @@ const cardHash = (i: number, salt: number, of: number): number => {
   return v - Math.floor(v);
 };
 
+const BARE = FOLIAGE_CELLS.indexOf('bare');
+/** How the model's card `i` is turned about: whether its picture is mirrored, and how far its free corners are folded, along its own normal by its half breadth. */
+function sprayOf(m: FloraModel, i: number): { mirror: boolean; off: readonly number[] } {
+  const c = m.cards!;
+  const fold = (cardHash(i, 5, m.info.h) - 0.5) * 2 * CARD.fold;
+  const [ux, uy, uz, vx, vy, vz] = [c.u[i * 3], c.u[i * 3 + 1], c.u[i * 3 + 2], c.v[i * 3], c.v[i * 3 + 1], c.v[i * 3 + 2]];
+  const lv = Math.hypot(vx, vy, vz) || 1;
+  return { mirror: cardHash(i, 2, m.info.h) < 0.5, off: [(uy * vz - uz * vy) / lv, (uz * vx - ux * vz) / lv, (ux * vy - uy * vx) / lv].map((q) => q * fold) };
+}
+
 /** The model's bark and leaves stood by `fit`, in `pal`; `phase` the plant's own in the wind. */
 export function floraGeometry(m: FloraModel, fit: Fit, pal: Palette, phase: number, tone: number, snow: boolean, leafGain = FLORA_LEAF_GAIN): { wood?: THREE.BufferGeometry; foliage?: THREE.BufferGeometry } {
   const stance = stanceOf(m, fit);
@@ -205,11 +216,11 @@ export function floraGeometry(m: FloraModel, fit: Fit, pal: Palette, phase: numb
       // 2026-12-23: no two cards of a crown alike: this one or its cell's other spray, as often mirrored as not, a little paler or darker and to
       // the straw or the green; folded across a corner, so it is still seen from its edge; and lit as a tuft of leaves, its corners turned out from its heart
       const own = (salt: number): number => cardHash(i, salt, m.info.h);
-      const [cell, mirror] = [own(1) < 0.5 ? OTHER[c.cell[i]] ?? c.cell[i] : c.cell[i], own(2) < 0.5];
-      const [bright, warm, fold] = [1 + (own(3) - 0.5) * CARD.bright, (own(4) - 0.5) * CARD.warm, (own(5) - 0.5) * 2 * CARD.fold];
+      const { mirror, off } = sprayOf(m, i);
+      const cell = own(1) < 0.5 ? OTHER[c.cell[i]] ?? c.cell[i] : c.cell[i];
+      const [bright, warm] = [1 + (own(3) - 0.5) * CARD.bright, (own(4) - 0.5) * CARD.warm];
       const [ux, uy, uz, vx, vy, vz] = [c.u[i * 3], c.u[i * 3 + 1], c.u[i * 3 + 2], c.v[i * 3], c.v[i * 3 + 1], c.v[i * 3 + 2]];
       const [lu, lv] = [Math.hypot(ux, uy, uz) || 1, Math.hypot(vx, vy, vz) || 1];
-      const off = [(uy * vz - uz * vy) / lv, (uz * vx - ux * vz) / lv, (ux * vy - uy * vx) / lv].map((q) => q * fold); // along the card's own normal, by its half breadth
       for (let k = 0; k < 4; k++, at++) {
         const [a, b] = corner[k];
         const free = c.hang[i] ? b < 0 : b > 0; // the corners away from where it is held flutter the most
@@ -238,6 +249,18 @@ export const FLORA_LEAF_GAIN = 1.8;
  * read), and the old forms draw it.
  */
 export function floraProp(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop, look: PropLook, region?: string): Piece[] | null {
+  const stood = stoodAs(kind, form, p, look, region);
+  if (!stood) return null;
+  const { m, fit, pal, plant, tone } = stood;
+  const g = floraGeometry(m, fit, pal, plant, tone, !!look.snow);
+  const out: Piece[] = [];
+  if (g.wood) out.push({ mat: 'bark', geo: g.wood });
+  if (g.foliage) out.push({ mat: 'foliage', geo: g.foliage });
+  return out;
+}
+
+/** The library's model of a prop, how it is stood, its colours, its phase in the wind and its tone: all its own seed's. */
+function stoodAs(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop, look: PropLook, region?: string): { m: FloraModel; fit: Fit; pal: Palette; plant: number; tone: number } | null {
   const m = floraFor(kind, form, p.seed);
   if (!m) return null;
   const rng = createRng(p.seed * 131 + 17);
@@ -254,10 +277,115 @@ export function floraProp(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop,
     const [dx, dz] = bearingOf(region) ?? [0.89, 0.45];
     fit.turn = Math.atan2(-dz, dx) - p.yaw + (rng() - 0.5) * 0.4;
   }
-  const g = floraGeometry(m, fit, pal, rng(), 0.92 + 0.16 * rng(), !!look.snow);
-  const out: Piece[] = [];
-  if (g.wood) out.push({ mat: 'bark', geo: g.wood });
-  if (g.foliage) out.push({ mat: 'foliage', geo: g.foliage });
+  return { m, fit, pal, plant: rng(), tone: 0.92 + 0.16 * rng() };
+}
+
+/** A place on one of a plant's twigs, in its prop's frame; the way it points there; how near its end it is (1: there); and how the wind has that point (`windKit.ts`, render/windField.ts `blown`): its lean, its plant's phase, its bough's reach and phase. */
+export interface FloraTip {
+  x: number;
+  y: number;
+  z: number;
+  dx: number;
+  dy: number;
+  dz: number;
+  end: number;
+  sway: number;
+  plant: number;
+  reach: number;
+  bough: number;
+  flutter: number; // how much of a leaf's shiver it has, about (nx, ny, nz)
+  nx: number;
+  ny: number;
+  nz: number;
+}
+
+/**
+ * 2026-12-31: the ends of a library plant's bare twigs as `floraProp` stands it, for what burns at a bough's tip (render/wonders/twigs.ts): of its sprays, where the twigs painted on each end, and of its
+ * limbs, those that bear no spray: their last ring, and from `from` of their length on the rings before it. None when the library has no such form.
+ */
+export function floraTips(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop, look: PropLook, region: string | undefined, from: number): FloraTip[] {
+  const stood = stoodAs(kind, form, p, look, region);
+  if (!stood) return [];
+  const { m, fit, plant } = stood;
+  const stance = stanceOf(m, fit);
+  const [at, face] = [new Float32Array(6), new Float32Array(3)];
+  const tip = (x: number, y: number, z: number, bx: number, by: number, bz: number, end: number, reach: number, bough: number, flutter = 0, n: readonly number[] = [0, 0, 0]): FloraTip => {
+    stand(x, y, z, stance, at, 0);
+    stand(bx, by, bz, stance, at, 3);
+    const [dx, dy, dz] = [at[0]! - at[3]!, at[1]! - at[4]!, at[2]! - at[5]!];
+    const l = Math.hypot(dx, dy, dz) || 1;
+    turnNormal(n[0]!, n[1]!, n[2]!, fit, face, 0);
+    return { x: at[0]!, y: at[1]!, z: at[2]!, dx: dx / l, dy: dy / l, dz: dz / l, end, sway: leanAt(at[1]!, fit.height), plant, reach, bough, flutter, nx: face[0]!, ny: face[1]!, nz: face[2]! };
+  };
+  const out: FloraTip[] = [];
+  const sprays: number[] = [];
+  const c = m.cards;
+  for (let i = 0; c && i < c.n; i++) if (c.cell[i] === BARE && !c.hang[i]) {
+    const spray = sprayOf(m, i);
+    sprays.push(c.centre[i * 3]! - c.v[i * 3]!, c.centre[i * 3 + 1]! - c.v[i * 3 + 1]!, c.centre[i * 3 + 2]! - c.v[i * 3 + 2]!);
+    for (const [u, v] of bareEnds()) {
+      const a = spray.mirror ? 1 - 2 * u : 2 * u - 1;
+      const b = (2 * (v - c.v0[i]!)) / Math.max(c.v1[i]! - c.v0[i]!, 1e-3) - 1;
+      if (b < -1 || b > 1) continue;
+      const fold = a >= b ? (b + 1) / 2 : a + (1 - b) / 2; // (the two faces of a card folded across its corner)
+      const [x, y, z] = [0, 1, 2].map((d) => c.centre[i * 3 + d]! + a * c.u[i * 3 + d]! + b * c.v[i * 3 + d]! + fold * spray.off[d]!) as [number, number, number];
+      const back = [0, 1, 2].map((d) => 0.2 * a * c.u[i * 3 + d]! + 0.4 * c.v[i * 3 + d]!) as [number, number, number];
+      out.push(tip(x, y, z, x - back[0], y - back[1], z - back[2], 1, c.reach[i]!, c.phase[i]!, 0.27 + 0.365 * (b + 1), [c.nor[i * 3]!, c.nor[i * 3 + 1]!, c.nor[i * 3 + 2]!]));
+    }
+  }
+  const borne = (x: number, y: number, z: number): boolean => {
+    for (let i = 0; i < sprays.length; i += 3) if (Math.hypot(sprays[i]! - x, sprays[i + 1]! - y, sprays[i + 2]! - z) < 0.5) return true;
+    return false;
+  };
+  const wood = m.wood;
+  if (wood) for (const { root, rings } of m.limbs) {
+    const last = rings[rings.length - 1];
+    if (root || !last || borne(last.x, last.y, last.z)) continue;
+    for (let k = 1; k < rings.length; k++) {
+      const [ring, before, end] = [rings[k]!, rings[k - 1]!, k / (rings.length - 1)];
+      if (end >= from) out.push(tip(ring.x, ring.y, ring.z, before.x, before.y, before.z, end, wood.reach[ring.from]!, wood.phase[ring.from]!));
+    }
+  }
+  return out;
+}
+
+/** A stretch of a plant's wood between two rings of a limb, in its prop's frame: where it begins and ends, how thick it is there, and how the wind has its two ends. */
+export interface FloraStretch {
+  from: FloraEnd;
+  to: FloraEnd;
+}
+export interface FloraEnd {
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+  sway: number;
+  plant: number;
+  reach: number;
+  bough: number;
+}
+
+/** 2026-12-31: a library plant's wood as `floraProp` stands it, a stretch at a time, where it is thicker than `least` metres (its radius) and no higher than `top`: what shines on the bark of a tree is laid along it (render/wonders/woodShine.ts). None when the library has no such form. */
+export function floraStretches(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop, look: PropLook, region: string | undefined, least: number, top: number): FloraStretch[] {
+  const stood = stoodAs(kind, form, p, look, region);
+  const wood = stood?.m.wood;
+  if (!stood || !wood) return [];
+  const { m, fit, plant } = stood;
+  const stance = stanceOf(m, fit);
+  const at = new Float32Array(3);
+  const out: FloraStretch[] = [];
+  for (const limb of m.limbs) {
+    const k = limb.root ? fit.trunk : 1; // (a root starts from the trunk's flank: `standWood`)
+    const ends = limb.rings.map((ring): FloraEnd => {
+      stand(ring.x * k, ring.y, ring.z * k, stance, at, 0);
+      const r = ring.r * fit.sx * (limb.root ? fit.trunk : girthOf(fit, ring.y * fit.sy, ring.r * fit.sx));
+      return { x: at[0]!, y: at[1]!, z: at[2]!, r, sway: leanAt(at[1]!, fit.height), plant, reach: wood.reach[ring.from]!, bough: wood.phase[ring.from]! };
+    });
+    for (let i = 1; i < ends.length; i++) {
+      const [from, to] = [ends[i - 1]!, ends[i]!];
+      if (Math.max(from.r, to.r) >= least && Math.min(from.y, to.y) <= top) out.push({ from, to });
+    }
+  }
   return out;
 }
 
