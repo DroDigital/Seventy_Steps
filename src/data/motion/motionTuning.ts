@@ -218,7 +218,7 @@ export const SLIP = {
   far: 3.2, // metres it is carried
   strides: 8, // of its legs: further than this it cannot step, and springs
   steps: [1, 2] as const, // ...and so few of them, or fewer, are one stride, that it takes with a foot always on the ground; so many, or more, a leap
-  rides: { over: 16, size: 0.4, most: 22 } as const, // the frames a man's body takes to go that way, from a stand and to one; the power of its size that a larger one takes longer; and the most (the simulation has it there in `carried`, and it can be struck there from the twelfth on: by then it is to be seen where it is, to a quarter of a metre in a man and a tenth of the height in a giant)
+  rides: { over: 16, size: 0.4, most: 22 } as const, // the frames a man's body takes to go that way, from a stand and to one; the power of its size that a larger one takes longer; and the most (the simulation has it there in `carried`, and lets it be struck from the twelfth on, where it is drawn: by then that is to be near where its own blows set out from, a third of a metre behind in a man and a tenth of the height in a giant)
   stopped: 0.05, // seconds in which one that is stopped on its way is drawn where the simulation has it
   push: 0.54, // of its leg: how far the body goes before the foot behind it is drawn off the ground: that one drives it
   stretch: 0.55, // and how far out it can set down the one in front
