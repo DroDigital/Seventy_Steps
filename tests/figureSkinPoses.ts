@@ -4,22 +4,22 @@
  */
 import { ACTS } from '../src/data/npcActs';
 import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
-import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
+import { WEAPON_IDS } from '../src/data/weapons';
 import type { Figure } from '../src/render/figures';
 import { pose, type PoseInput } from '../src/render/poses';
+import { playedMoves } from './heldPoses';
 
 export const STILL: PoseInput = { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: 0 };
 
 /** The investigator in every frame of every move with every weapon (every `step`-th frame), and what he does between moves. */
 export function playerPoses(f: Figure, each: (what: string) => void, step = 1): void {
   for (const weapon of WEAPON_IDS) {
-    const moves = armedMoves(weapon) as Record<string, MoveDef>;
-    for (const [move, def] of Object.entries(moves)) {
-      if (weapon !== WEAPON_IDS[0] && /^(drink|inject|chant|helm)$/.test(move)) continue; // (what he does the same way whatever he carries)
-      for (let frame = 0; frame < def.frames; frame += step) {
+    for (const { name, move, def, frames, at } of playedMoves(weapon)) {
+      if (weapon !== WEAPON_IDS[0] && /^(drink|inject|chant|helm|held)$/.test(move)) continue; // (what he does the same way whatever he carries)
+      for (let frame = 0; frame < frames; frame += step) {
         for (const rollYaw of def.motion?.dir === 'input' ? [0, 2] : [0]) {
-          pose(f, { ...STILL, move, def, frame, rollYaw, weapon });
-          each(`${weapon} ${move} @${frame}`);
+          pose(f, { ...STILL, move, def, frame, rollYaw, weapon, ...at(frame) });
+          each(`${weapon} ${name} @${frame}`);
         }
       }
     }
