@@ -8,6 +8,8 @@
 import type { Entity } from '../core/ecs';
 import type * as THREE from 'three';
 import type { Game } from '../systems/components';
+import { engagedFights } from '../systems/bossFight';
+import { phaseOf } from '../systems/clock';
 import { madnessOf } from '../systems/sanity';
 import { seaChopNow } from '../systems/seaChop';
 import { openPlace } from '../world/gloom';
@@ -58,7 +60,8 @@ import { createDragTentacle } from './dragTentacle';
 import { createSplashFx } from './splashFx';
 import { createWading } from './wading';
 import { worldUniforms } from './worldMaterial';
-import { createTentacles } from './tentacles';
+import { createSeaSights } from './seaSights';
+import { overcastOf } from './horizonGlow';
 import { createWayFx } from './wayFx';
 import { createVigilMarks } from './vigilMarks';
 import { createWayViews } from './wayViews';
@@ -111,7 +114,13 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const poiFx = createPoiFx(scene, g); // round 61: a place's wrongness, drawn where it stands
   const night = createNightFx(g, parts.sky, parts.post); // round 26: the moon's course, and the grey of the last hour
   const weather = createWeatherFx(scene, g, parts.particles); // round 26: rain, gale and motes
-  const deep = createTentacles(scene, g, parts.particles, audio); // round 30: now and then, far out, a tentacle in the water
+  const sights = createSeaSights(scene, { // round 30, 2026-12-31: what is seen now and then on the sea and in it
+    ground: (x, z) => g.world.ground(x, z),
+    stands: (x, z, within) => !!g.overworld?.region && parts.skyline.blocks(g.overworld.region, x, z, within),
+    spawn: (p) => parts.particles.spawn(p),
+    sound: (set, gain, pitch) => audio.far(set, gain, pitch),
+  });
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug')) Object.assign(window, { seaSights: sights });
   const drag = createDragTentacle(scene, g, parts.particles); // round 55: the one that takes hold of the investigator in the water...
   const splash = createSplashFx(g, parts.particles); // ...and what the water throws up as they go in
   const wading = createWading(g); // 2026-12-23: and the rings of a body that wades, in any water
@@ -173,7 +182,10 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       aura.update(camera.position, time, alpha);
       bossAuras.update(camera, time, alpha);
       dancers?.update(time, alpha, enclosed);
-      deep.update(camera, time, !seen);
+      sights.update(time, {
+        region: g.overworld?.region ?? null, camera, hidden: !seen, madness: madnessOf(g.mind.sanity), overcast: overcastOf(g.overworld?.weather), phase: phaseOf(time),
+        calm: outside && engagedFights(g).length === 0 && g.player.listening === null,
+      });
       drag.update(time, alpha);
       splash.update(time);
       wading.update(camera.position, time, worldUniforms.uTime.value as number);
