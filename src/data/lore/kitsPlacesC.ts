@@ -10,6 +10,7 @@ export const KITS: Readonly<Record<string, SetKit>> = {
   yig_pole: { w: 1.1, d: 0.3, h: 5.2, round: true, foot: 0.3 }, // a medicine pole: its bar's half length, what hangs from it kept over a man's head
   yig_stook: { w: 0.9, d: 0.9, h: 2.5, round: true }, // a shock of corn
   yig_den: { w: 2.6, d: 2, h: 1.9 }, // a den in the red rock
+  yig_eye: { w: 1.5, d: 1.5, h: 2.5, round: true }, // an eye of the coil at the gate, in its orbit of scales
   nug_twin: { w: 5.5, d: 6.5, h: 24 }, // a twin enthroned: the throne's steps
   nug_stele: { w: 0.75, d: 0.28, h: 4.4 }, // a stele of the Black Litany
   ib_being: { w: 0.55, d: 0.55, h: 2.2, round: true }, // a being of Ib with its platter
