@@ -72,7 +72,7 @@ export function majorsMan(f: Figure): PersonAct {
     const [lh, ll, lc] = [stands.life('hips', lt), stands.life('lean', lt), stands.life('chest', lt)];
 
     const other = sways.step(does('weight') * (n % 2 ? 1 : -1), dt);
-    f.body.position.set(legs.x + 0.075 * legs.over + 0.055 * other + 0.7 * lh[0], 0.875 - 0.02 * Math.abs(legs.swing) - 0.006 * Math.abs(other) + 0.3 * lh[1], legs.z + 0.6 * lh[2]);
+    f.body.position.set(legs.x + 0.115 * legs.over + 0.055 * other + 0.7 * lh[0], 0.875 - 0.02 * Math.abs(legs.swing) - 0.006 * Math.abs(other) + 0.3 * lh[1], legs.z + 0.6 * lh[2]);
     f.body.rotation.set(0.02 + 0.5 * ll[0], legs.yaw, 0.03 * legs.over - 0.035 * other + 0.6 * ll[2], 'YXZ');
     const hands = does('hands', 1.6, 1.7);
     const listens = does('listens');
@@ -91,9 +91,12 @@ export function majorsMan(f: Figure): PersonAct {
       elbow: V(s * 0.6, -0.2, -0.9),
     });
     const [R, L] = [arm(-1), arm(1)];
+    // (and where they hang they stir, the one and the other, each in its own time)
+    R.at.add(V(0, 0.006 * w(21, 0.22), 0.02 * w(22, 0.17)));
+    L.at.add(V(0, 0.006 * w(23, 0.19), 0.02 * w(24, 0.21)));
     // His hands, which he looks at now and then: one in the other, the back of it, and the palm.
     const turned = hold(t, r.at + 2.2, r.until - 0.6, 1, 1);
-    const early = r.does === 'hands' ? at * hold(t, r.at - 0.15, r.until - 0.1, 1.5, 1.6) : 0;
+    const early = r.does === 'hands' ? at * hold(t, r.at - 0.5, r.until - 0.35, 1.45, 1.9) : 0;
     goes(L, hands, { at: V(x + 0.085, 1.08, z + 0.36), fingers: V(-0.85, 0.02, 0.5), palm: V(0, 1, -0.25), elbow: V(0.75, -0.75, -0.1) });
     goes(R, early, { at: V(x - 0.1, 1.15, z + 0.37), fingers: V(0.75, -0.05, 0.6), palm: V(0.1, mix(-0.9, 0.35, turned), mix(-0.3, -0.9, turned)), elbow: V(-0.75, -0.7, -0.1) });
     for (const [side, h, k] of [['R', R, early], ['L', L, hands]] as readonly (readonly ['R' | 'L', Hand, number])[]) {

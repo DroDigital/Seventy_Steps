@@ -253,7 +253,7 @@ export function claphamLee(f: Figure): PersonAct {
       const u = change - 2.0;
       const opens = at * (hold(u, 0, 1.0, 0.4, 0.45) + hold(u, 1.15, 2.3, 0.4, 0.5));
       goes(R, offR, { at: from(-0.25, 1.0 + 0.03 * opens + b, 0.36), fingers: dir(0.12, 0.12 + 0.25 * opens, 1), elbow: dir(-0.5, -0.85, -0.3) });
-      curlR = mix(curlR, mix(0.25, -1.75, opens), offR);
+      curlR = mix(curlR, mix(0.25, -2.2, opens), offR);
 
       // Something low: his left hand lies against the leather, as one holds a friend by the sleeve.
       const side = from(0.215, wanted.y - 0.16, 0.36);
@@ -315,7 +315,7 @@ export function claphamLee(f: Figure): PersonAct {
         goes(h, rise, { at: from(s * 0.165, 1.03 + late + b + 0.01 * waits, 0.45), fingers: dir(-s * 0.12, 0.06, 1), thumb: dir(s, 0.16, 0.05), elbow: dir(s * 0.45, -0.95, -0.15) });
       }
       const feels = 0.5 * hold(life.time % 6.7, 2.2, 4, 0.5, 0.8);
-      [curlR, curlL] = [mix(curlR, -1.75 + feels, rise), mix(curlL, -1.75 + 0.7 * hold(life.time % 6.7, 2.45, 4.1, 0.5, 0.8), rise)];
+      [curlR, curlL] = [mix(curlR, -2.4 + feels, rise), mix(curlL, -2.4 + 0.7 * hold(life.time % 6.7, 2.45, 4.1, 0.5, 0.8), rise)];
     }
 
     if (ON_KNEES.includes(n)) {
@@ -387,8 +387,8 @@ export function claphamLee(f: Figure): PersonAct {
       for (const [h, s] of [[R, -1], [L, 1]] as const) {
         goes(h, seat, { at: knee(s, 0.3).add(V(-s * 0.012, 0.022 + b, 0)), fingers: dir(-s * 0.3, 0.02, 0.95), thumb: dir(s * 0.95, 0.12, 0.28), elbow: dir(s * 0.7, -0.6, -0.5) });
       }
-      curlR = mix(curlR, -1.45 + 0.1 * w(61, 0.3), seat);
-      curlL = mix(curlL, -1.4 + 0.1 * w(62, 0.27), seat);
+      curlR = mix(curlR, -2.2 + 0.1 * w(61, 0.3), seat);
+      curlL = mix(curlL, -2.1 + 0.1 * w(62, 0.27), seat);
       if (n === FURNACE && seen >= 0) {
         // Up to where the cap ought to be. It is not there; it is a little higher.
         const brim = inFigure(f, f.head, V(-0.094, 0.262, 0.095));

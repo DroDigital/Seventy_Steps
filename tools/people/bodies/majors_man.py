@@ -6,7 +6,7 @@ shins, and he takes half a step in it.
 import numpy as np
 
 EYES = None  # his lids are down as he came: nobody is looked at by him
-HANDS = ((10, -66, 66), (-10, -66, 66))
+HANDS = ((8, -44, 68), (-8, -46, 68))
 LIMITS = (11000, 5000, 2000)
 
 

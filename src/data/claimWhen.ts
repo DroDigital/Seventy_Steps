@@ -18,9 +18,12 @@ export const CLAIM_WHEN = {
   waits: 14, // seconds more that the silence lasts for somebody who has walked in among houses while it fell, until he comes out from between them
   /**
    * It is seen once in a journey, and where the whole of the sky is over him it is twice the sight that it is between houses. So while there is time (up to the saddle's minute, and as long as it need
-   * not come yet) it wants such a place, to set out and to be seen: for as many seconds as this it looks for one before the silence falls, and before it ends. Where there is none it goes by
-   * unseen: the crickets go on, and he knows that they can stop. After so many seconds it sets out anew, and then it takes what there is.
+   * not come yet) it waits for such a place. Once the crickets have drawn in they go on about him for as many seconds as `draws` at the most, until he is on his way to one: where he will be when the
+   * silence ends is reckoned from how he goes. And the silence waits for one for `seeks` more. Where there is none it goes by unseen, `passes` times: the crickets go on, and he knows that they can
+   * stop. `again` seconds later it may set out anew, and then it takes what there is. Of a hundred who walk the roads of Arkham 83 see the whole of it so, and on the campus 93; before this it
+   * was 28 and 48 (simulated over every place on them, 2027-01-02; docs/DECISIONS.md).
    */
+  draws: 16,
   seeks: 8,
   passes: 1,
   again: 60,
